@@ -1,0 +1,1346 @@
+/* ==========================================================================
+   Vandana Ajay Dubey — PM Portfolio (v8)
+   Strict 1-to-1 Project Focus · Unobstructed Ank Main Showcase ·
+   Directional Origin Journey Flow · In-Card Switchers · TVS Impact Tabs
+   ========================================================================== */
+
+(() => {
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!prefersReduced) document.documentElement.classList.add('js-motion');
+
+  /* ---------- 1. Fast Numeric Preloader (000 -> 100) ---------- */
+  const preloader = document.getElementById('preloader');
+  const preCount = document.getElementById('preloader-count');
+  const preBar = document.getElementById('preloader-bar');
+
+  if (preloader) {
+    if (prefersReduced) {
+      preloader.classList.add('is-done');
+    } else {
+      const start = performance.now();
+      const duration = 520;
+      function tickPre(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = Math.round(eased * 100);
+        if (preCount) preCount.textContent = String(val).padStart(3, '0');
+        if (preBar) preBar.style.width = `${val}%`;
+        if (t < 1) requestAnimationFrame(tickPre);
+        else setTimeout(() => preloader.classList.add('is-done'), 80);
+      }
+      requestAnimationFrame(tickPre);
+    }
+  }
+
+  /* ---------- 2. Hero PM Loop (STRICT 1-TO-1: 1 Stage = 1 Unique Project) ---------- */
+  const pmOrder = ['tvs', 'dazzl', 'pronto', 'ank'];
+  const pmNodesData = {
+    tvs: {
+      tag: '01 · DISCOVER & SCALE · TVS CREDIT SERVICES',
+      title: 'Scaled 0-to-1 Personal Loans to ~₹6 Cr/mo',
+      desc: 'Instead of pouring budget into more cold leads, I diagnosed Leads → Disbursal cohort drop-offs and tightened borrower-fit filtering — lifting conversion on flat lead volume alongside a Jan 2026 voice lead-qualification rollout.',
+      kpis: [
+        { val: '+4.6 pp', label: 'Monthly disbursal-to-lead lift' },
+        { val: '4.5× YoY', label: 'Monthly disbursal volume growth' }
+      ],
+      primaryLabel: 'See TVS Credit Experience ↓',
+      primaryType: 'scroll',
+      primaryTarget: '#experience',
+      secondaryLabel: 'Read TVS Credit Trade-Off ↓',
+      secondaryType: 'tradeoff',
+      secondaryTarget: 0
+    },
+    dazzl: {
+      tag: '02 · DEFINE & AI GUARDRAILS · DAZZL',
+      title: 'Dazzl — AI Beauty Passport & Skill Loop',
+      desc: 'Audited 214 reviews across 5 platforms and proved ~3 in 4 service misses weren’t forgetfulness — they were execution gaps. Designed a confidence-gated LLM passport (≥0.85 verbatim quote gate + <92% auto-freeze pilot).',
+      kpis: [
+        { val: '214 Reviews', label: 'Audited across 5 platforms' },
+        { val: '≥0.85 Gate', label: 'Confidence + verbatim quote check' }
+      ],
+      primaryLabel: 'Inspect Dazzl Case Sheet →',
+      primaryType: 'drawer',
+      primaryTarget: 'dazzl',
+      secondaryLabel: 'Try Live Demo ↗',
+      secondaryType: 'url',
+      secondaryTarget: 'https://dazzl-fv1.netlify.app'
+    },
+    pronto: {
+      tag: '03 · PROTOTYPE & SYSTEMS · PRONTO',
+      title: 'Pronto — Peak-Hour Reliability & Forecasting',
+      desc: 'Nobody wants a ₹100 apology coupon when their 8 AM home-help cancels. Architected a 3-PRD reliability loop (honest slot gating, pre-committed worker supply, Zone × Hour forecasting) backed by two live clickable flows.',
+      kpis: [
+        { val: '3 PRDs', label: 'Demand, Supply & Forecasting Brain' },
+        { val: '≥95% Gate', label: 'Automated fulfilment kill-switch' }
+      ],
+      primaryLabel: 'Try Live Demo →',
+      primaryType: 'drawer',
+      primaryTarget: 'pronto',
+      primaryTab: 'preview',
+      secondaryLabel: 'Open Pronto Case & PRDs →',
+      secondaryType: 'drawer',
+      secondaryTarget: 'pronto'
+    },
+    ank: {
+      tag: '04 · SHIP 0-TO-1 LIVE · ANK',
+      title: 'Ank — Privacy-First AI Personal Finance',
+      desc: 'Co-built a live Early Access app (useank.in) for Indian bank, credit-card, and UPI PDFs with zero logins, zero OTPs, and zero SMS access — owning user journeys, HITL override rules, and ruthless statement QA.',
+      kpis: [
+        { val: 'HITL Rules', label: 'Manual edits always outrank AI' },
+        { val: 'Early Access', label: 'Live across Web & Mobile' }
+      ],
+      primaryLabel: 'Try Live Demo (useank.in) ↗',
+      primaryType: 'url',
+      primaryTarget: 'https://useank.in',
+      secondaryLabel: 'Inspect Ank Case Sheet →',
+      secondaryType: 'drawer',
+      secondaryTarget: 'ank'
+    }
+  };
+
+  const pmSpotlight = document.getElementById('pm-spotlight');
+  const pmNodeBtns = [...document.querySelectorAll('[data-pm-node]')];
+  const pmStage = document.getElementById('pm-stage');
+  const pmTilt = document.getElementById('pm-stage-tilt');
+  let activePmKey = 'tvs';
+
+  function runSpotAction(type, target, tab) {
+    if (type === 'drawer') openProjectDrawer(target, tab || 'overview');
+    else if (type === 'url') window.open(target, '_blank', 'noopener,noreferrer');
+    else if (type === 'scroll') document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
+    else if (type === 'tradeoff') {
+      renderTradeoff(Number(target));
+      document.getElementById('product-calls')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  function renderPmSpotlight(key) {
+    const data = pmNodesData[key];
+    if (!data || !pmSpotlight) return;
+    activePmKey = key;
+    pmNodeBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.pmNode === key));
+
+    pmSpotlight.style.animation = 'none';
+    void pmSpotlight.offsetWidth;
+    pmSpotlight.style.animation = 'fadeUp 260ms var(--ease)';
+
+    pmSpotlight.innerHTML = `
+      <div>
+        <div class="pm-spot-tag">${data.tag}</div>
+        <h3 class="pm-spot-title">${data.title}</h3>
+        <p class="pm-spot-desc">${data.desc}</p>
+        <div class="pm-spot-metrics">
+          ${data.kpis.map((k) => `<div class="pm-spot-kpi"><strong>${k.val}</strong><span>${k.label}</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="pm-spot-actions">
+        <button type="button" class="pill-btn pill-wine" id="spot-primary">${data.primaryLabel}</button>
+        <button type="button" class="pill-btn pill-outline-dark" id="spot-secondary">${data.secondaryLabel}</button>
+      </div>
+    `;
+
+    document.getElementById('spot-primary')?.addEventListener('click', () =>
+      runSpotAction(data.primaryType, data.primaryTarget, data.primaryTab)
+    );
+    document.getElementById('spot-secondary')?.addEventListener('click', () =>
+      runSpotAction(data.secondaryType, data.secondaryTarget, data.secondaryTab)
+    );
+  }
+
+  pmNodeBtns.forEach((b) => b.addEventListener('click', () => renderPmSpotlight(b.dataset.pmNode)));
+  document.getElementById('pm-prev-node')?.addEventListener('click', () => {
+    const idx = pmOrder.indexOf(activePmKey);
+    renderPmSpotlight(pmOrder[(idx - 1 + pmOrder.length) % pmOrder.length]);
+  });
+  document.getElementById('pm-next-node')?.addEventListener('click', () => {
+    const idx = pmOrder.indexOf(activePmKey);
+    renderPmSpotlight(pmOrder[(idx + 1) % pmOrder.length]);
+  });
+  renderPmSpotlight('tvs');
+
+  if (pmStage && pmTilt && !prefersReduced) {
+    pmStage.addEventListener('pointermove', (e) => {
+      const rect = pmStage.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      pmTilt.style.transform = `rotateX(${(-ny * 4).toFixed(2)}deg) rotateY(${(nx * 5).toFixed(2)}deg)`;
+    });
+    pmStage.addEventListener('pointerleave', () => {
+      pmTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    });
+  }
+
+  /* ---------- 3. Timed Multi-Section Scroll + Cursor Ribbons & Ank Scale ---------- */
+  const progressBar = document.getElementById('scroll-progress-bar');
+  const navWrap = document.getElementById('nav-wrap');
+  const ribbons = [...document.querySelectorAll('.ribbon-svg')].map((svg) => {
+    const path = svg.querySelector('.scroll-ribbon-path');
+    const len = path ? path.getTotalLength() : 0;
+    if (path) {
+      path.style.strokeDasharray = `${len}`;
+      path.style.strokeDashoffset = prefersReduced ? '0' : `${len}`;
+    }
+    return { svg, path, len };
+  });
+
+  if (!prefersReduced) {
+    window.addEventListener('pointermove', (e) => {
+      const nx = (e.clientX / window.innerWidth - 0.5) * 32;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 18;
+      ribbons.forEach((r, idx) => {
+        const dir = idx % 2 === 0 ? 1 : -1;
+        r.svg.style.transform = `translate3d(${(nx * dir).toFixed(1)}px, ${(ny * dir).toFixed(1)}px, 0)`;
+      });
+    }, { passive: true });
+  }
+
+  const reelCard = document.getElementById('reel-card');
+  const reelWrap = document.getElementById('reel-stage-wrap');
+  let scrollTicking = false;
+
+  function onScrollFrame() {
+    scrollTicking = false;
+    const scrollY = window.scrollY || document.documentElement.scrollTop;
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (scrollY / maxScroll) * 100)) : 0;
+    if (progressBar) progressBar.style.width = `${pct}%`;
+    if (navWrap) navWrap.classList.toggle('is-scrolled', scrollY > 18);
+
+    if (!prefersReduced) {
+      const vh = window.innerHeight;
+      ribbons.forEach(({ svg, path, len }) => {
+        if (!path || !len) return;
+        const rect = svg.getBoundingClientRect();
+        const startY = vh * 0.96;
+        const endY = vh * 0.22;
+        const p = Math.min(1, Math.max(0, (startY - rect.top) / (startY - endY)));
+        path.style.strokeDashoffset = `${(len * (1 - p)).toFixed(1)}`;
+      });
+
+      if (reelCard && reelWrap) {
+        const rect = reelWrap.getBoundingClientRect();
+        const centerRatio = 1 - Math.abs((rect.top + rect.height / 2) - vh * 0.52) / (vh * 0.72);
+        const clamped = Math.min(1, Math.max(0, centerRatio));
+        reelCard.style.setProperty('--reel-scale', (0.93 + clamped * 0.07).toFixed(4));
+      }
+    }
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      requestAnimationFrame(onScrollFrame);
+    }
+  }, { passive: true });
+  onScrollFrame();
+
+  /* ---------- 4. Kinetic Text-Scramble on Featured Work Headers ---------- */
+  const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  function scrambleReveal(el) {
+    if (prefersReduced || el.dataset.scrambled === '1') return;
+    el.dataset.scrambled = '1';
+    const textSpan = el.querySelector('.title-text');
+    const target = el.dataset.scramble || (textSpan ? textSpan.textContent : '');
+    if (!textSpan || !target) return;
+    let frame = 0;
+    const total = 14;
+    function step() {
+      const revealCount = Math.floor((frame / total) * target.length);
+      let out = '';
+      for (let i = 0; i < target.length; i++) {
+        const ch = target[i];
+        if (ch === ' ' || ch === '—' || ch === '&' || i < revealCount) out += ch;
+        else out += CHARS[Math.floor(Math.random() * CHARS.length)];
+      }
+      textSpan.textContent = out;
+      frame++;
+      if (frame <= total) requestAnimationFrame(step);
+      else textSpan.textContent = target;
+    }
+    requestAnimationFrame(step);
+  }
+
+  if ('IntersectionObserver' in window) {
+    const scrambleObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            scrambleReveal(e.target);
+            scrambleObs.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+    document.querySelectorAll('[data-scramble]').forEach((el) => scrambleObs.observe(el));
+  }
+
+  /* ---------- 5. Working 60s Brief / Full Portfolio Toggle (Auto-Scrolls Cleanly!) ---------- */
+  const depthBtns = [...document.querySelectorAll('[data-set-depth]')];
+  const briefBannerEl = document.getElementById('brief-banner');
+  const toastEl = document.getElementById('mode-toast');
+  let toastTimer = null;
+
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-shown');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-shown'), 2200);
+  }
+
+  function setDepth(depth, announce = true) {
+    document.documentElement.setAttribute('data-view-depth', depth);
+    depthBtns.forEach((btn) => {
+      if (btn.classList.contains('depth-btn')) {
+        const on = btn.dataset.setDepth === depth;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', String(on));
+      }
+    });
+
+    // Always bring the user directly to the Brief summary (or top of Full Portfolio)
+    if (announce) {
+      window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+      if (depth === 'brief' && briefBannerEl) {
+        briefBannerEl.classList.add('is-pulsing');
+        setTimeout(() => briefBannerEl.classList.remove('is-pulsing'), 1100);
+      }
+      showToast(
+        depth === 'brief'
+          ? '60s Brief — Jumped to executive summary'
+          : 'Full Portfolio — Showing full case studies & narrative'
+      );
+    }
+  }
+
+  depthBtns.forEach((btn) => btn.addEventListener('click', () => setDepth(btn.dataset.setDepth, true)));
+
+  /* ---------- 6. Full-Screen MENU Overlay ---------- */
+  const menuOverlay = document.getElementById('menu-overlay');
+  const menuOpen = document.getElementById('menu-open');
+  const menuClose = document.getElementById('menu-close');
+
+  function openMenu() {
+    menuOverlay?.classList.add('is-open');
+    menuOverlay?.setAttribute('aria-hidden', 'false');
+    menuOpen?.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('no-scroll');
+  }
+
+  function closeMenu() {
+    menuOverlay?.classList.remove('is-open');
+    menuOverlay?.setAttribute('aria-hidden', 'true');
+    menuOpen?.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('no-scroll');
+  }
+
+  menuOpen?.addEventListener('click', openMenu);
+  menuClose?.addEventListener('click', closeMenu);
+  document.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', closeMenu));
+
+  /* ---------- 7. Ank Showcase Switcher (App UI · HD Video w/ Explicit Sound · Live HITL Sandbox · Architecture) ---------- */
+  const ankReelImg = document.getElementById('ank-reel-img');
+  const ankImagePanel = document.getElementById('ank-image-panel');
+  const ankVideoPanel = document.getElementById('ank-video-panel');
+  const ankSandboxPanel = document.getElementById('ank-sandbox-panel');
+  const ankDemoVideo = document.getElementById('ank-demo-video');
+  const ankSoundBtn = document.getElementById('ank-sound-toggle');
+  const ankPlayBtn = document.getElementById('ank-play-video-btn');
+  const ankSandboxBtn = document.getElementById('ank-open-sandbox-btn');
+  const ankLiveLink = document.getElementById('ank-live-link');
+  const ankZoomArchBtn = document.getElementById('ank-zoom-arch-btn');
+
+  const ankImgs = {
+    cover: { src: 'assets/images/ank-deck-cover.png', alt: 'Ank — Privacy-first AI personal finance app live on web', caption: 'Ank — Live Early Access UI (useank.in)' },
+    arch: { src: 'assets/images/ank-architecture.png?v=9', alt: 'Ank — System Architecture Overview', caption: 'Ank — System Architecture Overview' }
+  };
+  let activeAnkVisual = 'cover';
+
+  function swapImgSmooth(imgEl, nextSrc, nextAlt) {
+    if (!imgEl || imgEl.getAttribute('src') === nextSrc) return;
+    imgEl.classList.add('is-fading');
+    setTimeout(() => {
+      imgEl.src = nextSrc;
+      if (nextAlt) imgEl.alt = nextAlt;
+      imgEl.classList.remove('is-fading');
+    }, 140);
+  }
+
+  function syncSoundButton() {
+    if (!ankSoundBtn || !ankDemoVideo) return;
+    const muted = ankDemoVideo.muted || ankDemoVideo.volume === 0;
+    ankSoundBtn.textContent = muted ? '🔇 Unmute Sound' : '🔊 Sound: ON';
+  }
+
+  ankSoundBtn?.addEventListener('click', () => {
+    if (!ankDemoVideo) return;
+    ankDemoVideo.muted = !ankDemoVideo.muted;
+    if (!ankDemoVideo.muted) ankDemoVideo.volume = 1.0;
+    syncSoundButton();
+  });
+  ankDemoVideo?.addEventListener('volumechange', syncSoundButton);
+
+  function switchAnkVisual(key, autoplay = false) {
+    activeAnkVisual = key;
+    document.querySelectorAll('[data-ank-visual]').forEach((b) => {
+      const on = b.dataset.ankVisual === key;
+      b.classList.toggle('is-active', on);
+      if (b.getAttribute('role') === 'tab') b.setAttribute('aria-selected', String(on));
+    });
+
+    ankImagePanel?.classList.toggle('is-active', key === 'cover' || key === 'arch');
+    ankVideoPanel?.classList.toggle('is-active', key === 'video');
+    ankSandboxPanel?.classList.toggle('is-active', key === 'sandbox');
+
+    if (key === 'video') {
+      if (ankDemoVideo) {
+        ankDemoVideo.muted = false;
+        ankDemoVideo.volume = 1.0;
+        syncSoundButton();
+        if (autoplay) {
+          ankDemoVideo.play().catch(() => {
+            // If browser autoplay policy blocks unmuted play, start muted & let 1-click button unmute
+            ankDemoVideo.muted = true;
+            syncSoundButton();
+            ankDemoVideo.play().catch(() => {});
+          });
+        }
+      }
+      return;
+    }
+
+    if (ankDemoVideo && !ankDemoVideo.paused) ankDemoVideo.pause();
+    if (key === 'sandbox') return;
+
+    const item = ankImgs[key] || ankImgs.cover;
+    swapImgSmooth(ankReelImg, item.src, item.alt);
+
+    const isArch = key === 'arch';
+    if (ankImagePanel) ankImagePanel.dataset.cursor = isArch ? 'ZOOM ⤢' : 'OPEN LIVE ↗';
+    if (ankPlayBtn) ankPlayBtn.hidden = isArch;
+    if (ankSandboxBtn) ankSandboxBtn.hidden = isArch;
+    if (ankLiveLink) ankLiveLink.hidden = isArch;
+    if (ankZoomArchBtn) ankZoomArchBtn.hidden = !isArch;
+  }
+
+  document.querySelectorAll('[data-ank-visual]').forEach((btn) => {
+    btn.addEventListener('click', () => switchAnkVisual(btn.dataset.ankVisual, btn.dataset.ankVisual === 'video'));
+  });
+
+  ankPlayBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    switchAnkVisual('video', true);
+  });
+
+  ankSandboxBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    switchAnkVisual('sandbox', false);
+  });
+
+  // Live Ank HITL Sandbox Logic
+  const sbReviewRow = document.getElementById('sb-review-row');
+  const sbReviewNote = document.getElementById('sb-review-note');
+  const sbQueueBox = document.getElementById('sb-queue-box');
+  const sbQueueCount = document.getElementById('sb-queue-count');
+  const sbStatusMsg = document.getElementById('sb-status-msg');
+  const sbPicks = [...document.querySelectorAll('[data-sb-cat]')];
+
+  sbPicks.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.sbCat;
+      sbPicks.forEach((b) => b.classList.toggle('is-picked', b === btn));
+      sbReviewRow?.classList.add('is-resolved');
+      if (sbReviewNote) sbReviewNote.textContent = `✓ Locked to "${cat}" — manual rule now permanently overrides AI on future uploads.`;
+      if (sbQueueBox) sbQueueBox.classList.add('is-clear');
+      if (sbQueueCount) sbQueueCount.textContent = '0 Pending ✓';
+      if (sbStatusMsg) sbStatusMsg.innerHTML = `<strong>Rule Saved:</strong> "UPI / RAJU ENTERPRISES" → <strong>${cat}</strong> will never be silently overwritten by AI.`;
+      showToast(`Ank HITL Rule Saved: Always → ${cat}`);
+    });
+  });
+
+  document.getElementById('sb-reset')?.addEventListener('click', () => {
+    sbPicks.forEach((b) => b.classList.remove('is-picked'));
+    sbReviewRow?.classList.remove('is-resolved');
+    if (sbReviewNote) sbReviewNote.textContent = 'Low AI confidence (62%) — click a tag to teach Ank (manual rule always overrides AI):';
+    if (sbQueueBox) sbQueueBox.classList.remove('is-clear');
+    if (sbQueueCount) sbQueueCount.textContent = '1 Pending';
+    if (sbStatusMsg) sbStatusMsg.innerHTML = 'Click any category on <strong>UPI / RAJU ENTERPRISES</strong> to see Ank’s HITL override lock in.';
+  });
+
+  // Full-Screen Lightbox (Used ONLY for Architecture Diagram zoom!)
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxCap = document.getElementById('lightbox-caption');
+  const lightboxClose = document.getElementById('lightbox-close');
+
+  function openLightbox(src, caption) {
+    if (!lightbox || !lightboxImg) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = caption || 'Expanded visual';
+    if (lightboxCap) lightboxCap.textContent = caption || '';
+    lightbox.classList.add('is-open');
+    lightbox.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+  }
+
+  function closeLightbox() {
+    lightbox?.classList.remove('is-open');
+    lightbox?.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('no-scroll');
+  }
+
+  ankZoomArchBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openLightbox(ankImgs.arch.src, ankImgs.arch.caption);
+  });
+
+  // Clicking the main Ank image: on Live App UI -> opens https://useank.in; on Architecture -> zooms full screen!
+  ankImagePanel?.addEventListener('click', (e) => {
+    if (e.target.closest('a, button')) return;
+    if (activeAnkVisual === 'arch') {
+      openLightbox(ankImgs.arch.src, ankImgs.arch.caption);
+    } else {
+      window.open('https://useank.in', '_blank', 'noopener,noreferrer');
+    }
+  });
+
+  lightboxClose?.addEventListener('click', closeLightbox);
+  lightbox?.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+
+  document.querySelectorAll('[data-ank-tab]').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.ankTab;
+      document.querySelectorAll('[data-ank-tab]').forEach((t) => {
+        const on = t.dataset.ankTab === target;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      document.querySelectorAll('[data-ank-panel]').forEach((p) => {
+        p.classList.toggle('is-active', p.dataset.ankPanel === target);
+      });
+    });
+  });
+
+  /* ---------- 8. Featured Work Filters & In-Card Image Switcher ---------- */
+  const workCards = [...document.querySelectorAll('#lusion-grid .case-showcase')];
+  const filterPills = [...document.querySelectorAll('.filter-pill')];
+
+  filterPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const f = pill.dataset.filter;
+      filterPills.forEach((p) => {
+        const on = p === pill;
+        p.classList.toggle('is-active', on);
+        p.setAttribute('aria-selected', String(on));
+      });
+      workCards.forEach((card) => {
+        const tags = (card.dataset.tags || '').split(' ');
+        card.classList.toggle('is-hidden', f !== 'all' && !tags.includes(f));
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-card-img]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const img = document.getElementById(btn.dataset.cardImg);
+      if (!img) return;
+      swapImgSmooth(img, btn.dataset.imgSrc);
+      btn.parentElement?.querySelectorAll('.mini-sw-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+    });
+  });
+
+  /* ---------- 9. Key Product Trade-Offs (1 Tab = 1 Project) ---------- */
+  const tradeoffs = [
+    {
+      context: 'CONSUMER LENDING FUNNEL · TVS CREDIT SERVICES',
+      headline: 'Scaling disbursals on flat monthly lead volume without burning call-centre bandwidth.',
+      shortcutTitle: 'Buy more top-of-funnel leads',
+      shortcutDesc: 'Flooding telesales with unqualified leads inflates acquisition spend and clogs agent capacity on low-intent calls.',
+      callTitle: 'Tighten borrower-fit filtering + voice qualification',
+      callDesc: 'Tracked Leads → Disbursal cohort drop-offs, tightened eligibility filtering across the funnel, and owned requirements & UAT for a Jan 2026 voice qualification rollout.',
+      outcomeTitle: '+4.6 pp lift & 2.1× growth',
+      outcomeDesc: 'Contributed to a +4.6 pp lift in monthly disbursal-to-lead ratio on flat lead volume and 2.1× post-rollout disbursal growth.',
+      actionType: 'scroll',
+      actionLabel: 'See TVS Credit Experience ↓',
+      actionTarget: '#experience'
+    },
+    {
+      context: 'HUMAN-IN-THE-LOOP AI UX · ANK (USEANK.IN)',
+      headline: 'Protecting user trust when AI mislabels an Indian bank or UPI statement entry.',
+      shortcutTitle: 'Add an 8-step setup survey or hide AI edits',
+      shortcutDesc: 'Long onboarding questionnaires kill activation before first insight, while silent AI overrides destroy financial trust.',
+      callTitle: 'Zero-friction upload + strict user-override hierarchy',
+      callDesc: 'Removed non-essential demographic fields, separated SIPs from spend, routed uncertain rows to a Review Queue, and enforced rules so manual edits always override AI.',
+      outcomeTitle: 'Shipped live in Early Access',
+      outcomeDesc: 'Launched across web and mobile (useank.in) with zero bank logins, zero OTPs, and zero SMS permissions.',
+      actionType: 'drawer',
+      actionLabel: 'Inspect Ank Case Sheet →',
+      actionTarget: 'ank'
+    },
+    {
+      context: 'TWO-SIDED MARKETPLACE RELIABILITY · PRONTO',
+      headline: 'Turning a backup home-help app into a reliable peak-hour daily habit.',
+      shortcutTitle: 'Hand out ₹100 apology coupons on cancellations',
+      shortcutDesc: 'Reactive discounts don’t fix a missed 8 AM booking — users churn back to offline domestic help permanently.',
+      callTitle: '3-PRD reliability loop with honest slot gating',
+      callDesc: 'Aligned Demand Reliability (honest slot gating, ≥95% kill-switch), Worker Peak-Supply (pre-committed shifts, bonus-only forfeit), and Zone × Hour Forecasting.',
+      outcomeTitle: '3 PRDs + 2 Live Flows',
+      outcomeDesc: 'Built end-to-end specs and clickable Demand & Worker flows you can test live inside this portfolio.',
+      actionType: 'drawer',
+      actionLabel: 'Try Pronto Live Demo →',
+      actionTarget: 'pronto',
+      actionTab: 'preview'
+    }
+  ];
+
+  const tradeoffBody = document.getElementById('tradeoff-body');
+  const tradeoffTabs = [...document.querySelectorAll('[data-tradeoff]')];
+
+  function renderTradeoff(idx) {
+    const t = tradeoffs[idx];
+    if (!t || !tradeoffBody) return;
+    tradeoffTabs.forEach((b, i) => {
+      const on = i === idx;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+
+    const ctaHtml = t.actionType === 'drawer'
+      ? `<button type="button" class="pill-btn pill-wine" id="tradeoff-cta">${t.actionLabel}</button>`
+      : `<a class="pill-btn pill-wine" href="${t.actionTarget}">${t.actionLabel}</a>`;
+
+    tradeoffBody.innerHTML = `
+      <div class="tradeoff-context">${t.context}</div>
+      <h3 class="tradeoff-headline">${t.headline}</h3>
+      <div class="tradeoff-cols">
+        <div class="tradeoff-box">
+          <span class="tradeoff-label">TEMPTING SHORTCUT (REJECTED)</span>
+          <strong>${t.shortcutTitle}</strong>
+          <p>${t.shortcutDesc}</p>
+        </div>
+        <div class="tradeoff-box box-call">
+          <span class="tradeoff-label">MY PRODUCT CALL</span>
+          <strong>${t.callTitle}</strong>
+          <p>${t.callDesc}</p>
+        </div>
+        <div class="tradeoff-box box-outcome">
+          <span class="tradeoff-label">OUTCOME / ARTIFACT</span>
+          <strong>${t.outcomeTitle}</strong>
+          <p>${t.outcomeDesc}</p>
+        </div>
+      </div>
+      <div class="tradeoff-actions">${ctaHtml}</div>
+    `;
+
+    document.getElementById('tradeoff-cta')?.addEventListener('click', () =>
+      openProjectDrawer(t.actionTarget, t.actionTab || 'overview')
+    );
+  }
+
+  tradeoffTabs.forEach((b) => b.addEventListener('click', () => renderTradeoff(Number(b.dataset.tradeoff))));
+  renderTradeoff(0);
+
+  /* ---------- 10. Directional Origin Journey Explorer (Step 01 -> 02 -> 03) ---------- */
+  const journeyStages = [
+    {
+      pill: 'START · STEP 01 · ORIGIN BUILD (HELLO PM A4)',
+      pillClass: 'pill-tone-sand',
+      title: 'GreatPM — the first draft I’m proud not to hide',
+      desc: 'Every builder has a first experiment they’re tempted to sweep under the rug. GreatPM was mine — testing how AI could turn messy user interviews into crisp PM artifacts. Keeping it right here marks the real starting line before shipping Ank live.',
+      actions: [
+        { label: 'Inspect GreatPM Case →', type: 'drawer', target: 'greatpm', primary: true },
+        { label: 'Launch Deck PDF ↗', type: 'url', target: 'assets/pdfs/GreatPM-Launch.pdf' },
+        { label: 'Loom Video ↗', type: 'url', target: 'https://www.loom.com/share/ab6a3f5a31794937b204e58fc075653c' }
+      ]
+    },
+    {
+      pill: 'BUILD · STEP 02 · SYSTEMS, GUARDRAILS & LIVE DEMOS',
+      pillClass: 'pill-tone-cobalt',
+      title: '5 Case Studies — Less Hand-Waving, More Guardrails',
+      desc: 'Graduated from early prompts to full PRDs, LLM confidence gates, offline RAG benchmarks, system architecture decks, and working clickable demos across Pronto, Dazzl, Snabbit, Seller Lens, and FundBridge.',
+      actions: [
+        { label: 'Browse All 5 Case Studies ↑', type: 'scroll', target: '#featured-work', primary: true },
+        { label: 'Try Seller Lens Live Demo →', type: 'drawer', target: 'seller-lens', tab: 'preview' }
+      ]
+    },
+    {
+      pill: 'LIVE · STEP 03 · SHIPPED 0-TO-1 PRODUCT',
+      pillClass: 'pill-tone-wine',
+      title: 'Ank (useank.in) — Shipped Live Across Web & Mobile',
+      desc: 'Paired 4 years of real consumer fintech instinct with hands-on AI craft to co-build and ship Ank into Early Access — built on zero-friction PDF uploads and human-in-the-loop rules that never silently overrule the user.',
+      actions: [
+        { label: 'Try Live Demo (useank.in) ↗', type: 'url', target: 'https://useank.in', primary: true },
+        { label: 'Inspect Ank Case Sheet →', type: 'drawer', target: 'ank' }
+      ]
+    }
+  ];
+
+  const journeyDetail = document.getElementById('journey-detail');
+  const journeyBtns = [...document.querySelectorAll('[data-journey]')];
+
+  function renderJourney(idx) {
+    const st = journeyStages[idx];
+    if (!st || !journeyDetail) return;
+    journeyBtns.forEach((b, i) => {
+      const on = i === idx;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+
+    journeyDetail.innerHTML = `
+      <div class="origin-copy">
+        <span class="soft-pill ${st.pillClass}">${st.pill}</span>
+        <h3>${st.title}</h3>
+        <p>${st.desc}</p>
+      </div>
+      <div class="origin-btns">
+        ${st.actions.map((a, i) => `<button type="button" class="pill-btn ${a.primary ? 'pill-dark' : 'pill-white-elevated'}" data-j-act="${i}">${a.label}</button>`).join('')}
+      </div>
+    `;
+
+    journeyDetail.querySelectorAll('[data-j-act]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const act = st.actions[Number(btn.dataset.jAct)];
+        runSpotAction(act.type, act.target, act.tab);
+      });
+    });
+  }
+
+  journeyBtns.forEach((b) => b.addEventListener('click', () => renderJourney(Number(b.dataset.journey))));
+  renderJourney(0);
+
+  /* ---------- 11. TVS Credit Clickable Highlight Filter Tabs ---------- */
+  const tvsTabs = [...document.querySelectorAll('[data-tvs-tab]')];
+  const tvsItems = [...document.querySelectorAll('#tvs-list li[data-tvs-cat]')];
+
+  tvsTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const cat = tab.dataset.tvsTab;
+      tvsTabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+      tvsItems.forEach((li) => {
+        li.classList.toggle('is-dim-item', cat !== 'all' && li.dataset.tvsCat !== cat);
+      });
+    });
+  });
+
+  /* ---------- 12. Slide-Over Case Study Inspector Drawer ---------- */
+  const projects = [
+    {
+      id: 'ank',
+      num: '01',
+      kicker: 'FLAGSHIP SHIPPED PRODUCT · 2026',
+      title: 'Ank — Privacy-First AI Personal Finance',
+      lead: 'Expense intelligence for Indian bank, credit-card, and UPI PDF statements — zero bank logins, zero OTPs, zero SMS access.',
+      tags: ['Live Early Access', 'Consumer Fintech', 'Co-Builder, Product & UX'],
+      kpis: [
+        { val: '0 → 1', label: 'Shipped across Web & Mobile' },
+        { val: 'Zero', label: 'Bank logins, OTPs, or SMS' },
+        { val: 'HITL', label: 'Manual overrides always win' }
+      ],
+      overview: [
+        'Owned problem framing, end-to-end user journeys, and product prototyping from concept to live Early Access launch at useank.in.',
+        'Removed non-essential demographic onboarding fields so first-time users move from PDF upload to clear spend insights in seconds.',
+        'Engineering and AI implementation handled by my co-builder; I led product definition, UX architecture, real-statement QA, and fix prioritisation.'
+      ],
+      decisions: [
+        'Trust Hierarchy Rule: User edits and payee defaults permanently outrank AI categorization so re-uploads never silently undo corrections.',
+        'Review Queue Pattern: Routed low-confidence merchant strings into a lightweight global Review Queue instead of showing misleading totals.',
+        'True Spend vs. Wealth: Separated SIPs & investments from consumption spend and auto-linked credit-card settlements to eliminate double-counting.'
+      ],
+      previewType: 'mixed',
+      previews: [
+        { label: '▶ Launch Demo Video', video: 'assets/video/ank-launch-demo.mp4' },
+        { label: 'Live App UI', img: 'assets/images/ank-deck-cover.png' },
+        { label: 'System Architecture', img: 'assets/images/ank-architecture.png?v=9' }
+      ],
+      links: [
+        { label: 'Try Live Demo (useank.in) ↗', href: 'https://useank.in', primary: true },
+        { label: 'Launch Deck (PDF) ↗', href: 'assets/pdfs/Ank_Web_App_Deck.pdf' }
+      ]
+    },
+    {
+      id: 'pronto',
+      num: '02',
+      kicker: 'HELLO PM · ASSIGNMENT 01',
+      title: 'Pronto — Peak-Hour Reliability & Forecasting',
+      lead: 'A 3-PRD reliability architecture turning a backup home-help app into a dependable peak-hour habit.',
+      tags: ['Marketplace', '3-PRD System', 'Live Demos'],
+      kpis: [
+        { val: '3 PRDs', label: 'Demand, Supply & Forecast Brain' },
+        { val: '≥95%', label: 'Fulfilment kill-switch guardrail' },
+        { val: '2 Flows', label: 'Demand & Worker clickable demos' }
+      ],
+      overview: [
+        'Primary research revealed most home-help customers kept the app only as a backup because peak-hour slots frequently got cancelled.',
+        'Architected a unified 3-part product system spanning Customer Demand Reliability, Worker Peak-Supply Commitment, and a Zone × Hour Forecasting Brain.',
+        'Built two working clickable demos — test both right inside the Live Preview tab.'
+      ],
+      decisions: [
+        'Honest Slot Gating over Apology Coupons: Refuse unbacked peak promises upfront and trigger automatic make-good + ≥95% reliability kill-switch when fulfilment dips.',
+        'Bonus-Only Forfeit on Supply: Pre-committed worker shifts incentivised through reliability bonuses rather than punitive base-pay deductions.',
+        'Phased Forecasting Rollout: Shadow-mode V0 deterministic zone × hour rules before graduating to V1 ML forecasting.'
+      ],
+      previewType: 'iframes',
+      previews: [
+        { label: 'Demand Live Demo', src: 'demos/pronto/demand-flow.html' },
+        { label: 'Worker Live Demo', src: 'demos/pronto/worker-flow.html' },
+        { label: 'Reliability Loop Diagram', img: 'assets/images/pronto-reliability-loop.png' }
+      ],
+      links: [
+        { label: 'Demand Demo Full Screen ↗', href: 'demos/pronto/demand-flow.html', primary: true },
+        { label: 'Worker Demo Full Screen ↗', href: 'demos/pronto/worker-flow.html' },
+        { label: 'Video Walkthrough ↗', href: 'https://share.descript.com/view/WXIrS6KkxYi' },
+        { label: 'PRD 1: Demand ↓', href: 'assets/pdfs/Pronto-PRD1-User-Demand.docx', download: true },
+        { label: 'PRD 2: Supply ↓', href: 'assets/pdfs/Pronto-PRD2-Worker-Supply.docx', download: true },
+        { label: 'PRD 3: Forecast ↓', href: 'assets/pdfs/Pronto-PRD3-Forecasting-Brain.docx', download: true },
+        { label: 'Research PDF ↗', href: 'assets/pdfs/Pronto-Phase1.pdf' }
+      ]
+    },
+    {
+      id: 'dazzl',
+      num: '03',
+      kicker: 'HELLO PM · ASSIGNMENT 02',
+      title: 'Dazzl — AI Beauty Passport & Skill Loop',
+      lead: 'Confidence-gated LLM preference extraction and stylist feedback architecture grounded in 214 audited customer reviews.',
+      tags: ['Applied AI', 'LLM Guardrails', '60-Day Pilot'],
+      kpis: [
+        { val: '214', label: 'Public reviews across 5 platforms' },
+        { val: '≥0.85', label: 'Confidence + verbatim quote gate' },
+        { val: '<92%', label: 'Auto-freeze precision guardrail' }
+      ],
+      overview: [
+        'Audited 214 public reviews across 5 platforms (52 quality complaints) and discovered ~3 in 4 failures stemmed from execution gaps rather than missing notes.',
+        'Designed a structured Beauty Passport capturing client sensitivities and preferences cleanly before each appointment.',
+        'Shipped a clickable demo alongside a complete PRD, prompt spec, and 60-day controlled rollout plan.'
+      ],
+      decisions: [
+        'Two-Call Structured Extraction: Separates raw preference extraction from safety classification with verbatim source quotes for every high-risk trait.',
+        'Confirmation Queue Fallback: Any extraction below 0.85 confidence routes to quick human confirmation rather than silently reaching stylists.',
+        'Auto-Freeze Pilot Guardrail: Built an automatic <92% precision freeze trigger into the 60-day rollout.'
+      ],
+      previewType: 'images',
+      previews: [
+        { label: 'Dazzl Pitch Cover', src: 'assets/images/dazzl-cover.png' }
+      ],
+      links: [
+        { label: 'Try Live Demo ↗', href: 'https://dazzl-fv1.netlify.app', primary: true },
+        { label: 'Full PRD (PDF) ↗', href: 'assets/pdfs/Dazzl-PRD.pdf' },
+        { label: 'Pitch Deck (PDF) ↗', href: 'assets/pdfs/Dazzl-Deck.pdf' },
+        { label: 'Video Walkthrough ↗', href: 'https://share.descript.com/view/wwBH4EzlPx1' }
+      ]
+    },
+    {
+      id: 'snabbit',
+      num: '04',
+      kicker: 'HELLO PM · TECH COHORT 19',
+      title: 'Schedule Pro for Snabbit',
+      lead: 'Advance-booking and fulfilment-resilience flow for on-demand home services with backup capacity matching.',
+      tags: ['Marketplace', 'Tech Architecture', 'Live Demo'],
+      kpis: [
+        { val: '2-Tier', label: 'Primary + backup worker matching' },
+        { val: 'Real-Time', label: 'Proactive delay-approval flow' },
+        { val: 'Auto', label: 'Refund / re-slot recovery paths' }
+      ],
+      overview: [
+        'Built during HelloPM Tech for PMs Cohort 19: solved advance scheduling reliability for hyperlocal home services.',
+        'Mapped end-to-end API/state transitions across booking creation, worker assignment, delay detection, and automated recovery.',
+        'Paired the system architecture deck with a live mobile demo.'
+      ],
+      decisions: [
+        'Primary + Shadow Backup Pairing: Reserve fallback capacity on advance slots before promising guaranteed arrival windows.',
+        'Proactive Delay Consent: Trigger one-tap delay approval or instant re-slot/refund before a silent no-show occurs.'
+      ],
+      previewType: 'images',
+      previews: [
+        { label: 'Mobile Demo Screen', src: 'assets/images/snabbit-preview.jpg' }
+      ],
+      links: [
+        { label: 'Try Live Demo ↗', href: 'https://snabbit-pro-vandana-demo.ajayd94.chatgpt.site', primary: true },
+        { label: 'Final Deck (PDF) ↗', href: 'assets/pdfs/Snabbit-SchedulePro-Deck.pdf' }
+      ]
+    },
+    {
+      id: 'seller-lens',
+      num: '05',
+      kicker: 'HELLO PM · ASSIGNMENT 05',
+      title: 'Seller Lens — E-Commerce Profit Diagnostics',
+      lead: 'Decision-first analytics workflow built on a 90-day cohort (18 SKU variants, 4,000 orders) anchored on realised contribution profit.',
+      tags: ['Analytics', 'Metric Tree', 'Working Web App'],
+      kpis: [
+        { val: '90d', label: 'Synthetic diagnostic dataset' },
+        { val: '4,000', label: 'Orders across 18 SKU variants' },
+        { val: '30d', label: 'Return-adjusted profit window' }
+      ],
+      overview: [
+        'Built an end-to-end diagnostic dashboard helping e-commerce sellers isolate visibility, conversion, Buy Box, and stock availability bottlenecks.',
+        'Anchored the metric tree on realised contribution profit and monthly retained delivered units (30-day return window) instead of vanity gross revenue.',
+        'Run the live Seller Lens web app directly inside the Live Preview tab.'
+      ],
+      decisions: [
+        'Return-Adjusted North Star: Prevented high-return SKUs from looking profitable by folding 30-day returns into contribution margin.',
+        'Epistemic Guardrail: Avoided false causal claims on incomplete observational signals, surfacing bounded next diagnostic checks instead.'
+      ],
+      previewType: 'iframes',
+      previews: [
+        { label: 'Seller Lens Live App', src: 'demos/seller-lens/index.html' },
+        { label: 'North Star Brief', img: 'assets/images/seller-lens-cover.png' }
+      ],
+      links: [
+        { label: 'Try Live Demo Full Screen ↗', href: 'demos/seller-lens/index.html', primary: true },
+        { label: 'Brief (PDF) ↗', href: 'assets/pdfs/Seller-Lens-Brief.pdf' }
+      ]
+    },
+    {
+      id: 'fundbridge',
+      num: '06',
+      kicker: 'HELLO PM · ASSIGNMENT 03',
+      title: 'FundBridge — Public Startup Funding RAG',
+      lead: 'Offline RAG and citation-grounding prototype indexing 50 public Indian startup funding schemes with deterministic eligibility filters.',
+      tags: ['Applied AI', 'Offline RAG', 'Eval Rigor'],
+      kpis: [
+        { val: '86.7%', label: 'Offline recall@5 (+6.7 pp vs lexical)' },
+        { val: '20 / 20', label: 'Offline citation-ID checks passed' },
+        { val: '50', label: 'Public schemes indexed' }
+      ],
+      overview: [
+        'Indexed 50 public Indian startup funding programmes (15 with deep official-source evidence) to cut through fragmented government grant eligibility.',
+        'Combined deterministic eligibility filters with hybrid retrieval so founders only see schemes they can actually qualify for.',
+        'Documented full offline retrieval benchmarks and citation-ID verification checks transparently.'
+      ],
+      decisions: [
+        'Deterministic Filter Before Retrieval: Applied hard eligibility rules before semantic ranking to eliminate ineligible hallucinations.',
+        'Honest Scope Boundary: Evaluated strictly as an offline retrieval and citation-grounding prototype (human-judged live answer accuracy remains untested).'
+      ],
+      previewType: 'images',
+      previews: [
+        { label: 'Eval & Proof Document', src: 'assets/images/fundbridge-cover.png' }
+      ],
+      links: [
+        { label: 'Full PRD (PDF) ↗', href: 'assets/pdfs/FundBridge-PRD.pdf', primary: true },
+        { label: 'Eval & Proof (PDF) ↗', href: 'assets/pdfs/FundBridge-Proof.pdf' },
+        { label: 'Video Walkthrough ↗', href: 'https://share.descript.com/view/7FD7O0J2RVs' }
+      ]
+    },
+    {
+      id: 'greatpm',
+      num: '07',
+      kicker: 'ORIGIN BUILD · HELLO PM A4',
+      title: 'GreatPM — Where My AI PM Journey Started',
+      lead: 'My earliest hands-on build exploring AI-assisted product discovery workflows and structured user interviews.',
+      tags: ['Origin Build', 'Discovery Workflows', 'HelloPM'],
+      kpis: [
+        { val: 'Step 01', label: 'Starting point of AI PM journey' },
+        { val: '1st Build', label: 'Discovery-to-artifact workflow' },
+        { val: '→ Ank', label: 'Led to shipping live 0-to-1 app' }
+      ],
+      overview: [
+        'GreatPM was my first experiment in using AI to turn messy user interview notes into structured product insights and artifacts.',
+        'Kept intentionally at the close of this portfolio to show real builder progression — from early experiments to shipping Ank live across mobile and web.'
+      ],
+      decisions: [
+        'Show the Full Arc: Keeping GreatPM anchors how my product craft evolved across structured PRDs, eval guardrails, and a live shipped product.'
+      ],
+      previewType: 'links_only',
+      links: [
+        { label: 'Launch Deck (PDF) ↗', href: 'assets/pdfs/GreatPM-Launch.pdf', primary: true },
+        { label: 'Assignment Submission (PDF) ↗', href: 'assets/pdfs/GreatPM-Submission.pdf' },
+        { label: 'Loom Walkthrough ↗', href: 'https://www.loom.com/share/ab6a3f5a31794937b204e58fc075653c' }
+      ]
+    }
+  ];
+
+  const drawerRoot = document.getElementById('drawer-root');
+  const drawerContent = document.getElementById('drawer-content');
+  const drawerCounter = document.getElementById('drawer-counter');
+  const drawerPrev = document.getElementById('drawer-prev');
+  const drawerNext = document.getElementById('drawer-next');
+  let activeProjIdx = 0;
+  let activeDrawerTab = 'overview';
+  let activeSubIdx = 0;
+
+  function renderDrawer() {
+    const p = projects[activeProjIdx];
+    if (!p || !drawerContent) return;
+    if (drawerCounter) drawerCounter.textContent = `${p.num} / 0${projects.length}`;
+
+    const hasPreview = p.previewType === 'iframes' || p.previewType === 'images' || p.previewType === 'mixed';
+    if (!hasPreview && activeDrawerTab === 'preview') activeDrawerTab = 'overview';
+
+    const tagsHtml = p.tags.map((t) => `<span class="drawer-tag">${t}</span>`).join('');
+    const kpisHtml = p.kpis.map((k) => `<div class="drawer-kpi"><strong>${k.val}</strong><span>${k.label}</span></div>`).join('');
+
+    let bodyHtml = '';
+    if (activeDrawerTab === 'overview') {
+      bodyHtml = `<ul class="drawer-list">${p.overview.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+    } else if (activeDrawerTab === 'decisions') {
+      bodyHtml = `<ul class="drawer-list">${p.decisions.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+    } else if (activeDrawerTab === 'preview') {
+      const items = p.previews || [];
+      if (activeSubIdx >= items.length) activeSubIdx = 0;
+      const cur = items[activeSubIdx];
+      const subHtml = items.length > 1
+        ? `<div class="drawer-sub-switch">${items
+            .map((it, i) => `<button type="button" class="pill-btn ${i === activeSubIdx ? 'pill-light' : 'pill-outline-dark'}" data-sub-idx="${i}">${it.label}</button>`)
+            .join('')}</div>`
+        : '';
+      if (cur?.video) {
+        bodyHtml = `${subHtml}<div class="drawer-video-wrap"><video id="drawer-demo-video" src="${cur.video}" controls playsinline preload="auto"></video></div>`;
+      } else if (cur?.img) {
+        bodyHtml = `${subHtml}<div class="drawer-img-wrap"><img src="${cur.img}" alt="${cur.label}" /></div>`;
+      } else if (p.previewType === 'iframes' && cur?.src) {
+        bodyHtml = `${subHtml}<iframe class="drawer-demo-frame" src="${cur.src}" title="${cur.label}"></iframe>`;
+      } else if (p.previewType === 'images' && cur?.src) {
+        bodyHtml = `${subHtml}<div class="drawer-img-wrap"><img src="${cur.src}" alt="${cur.label}" /></div>`;
+      }
+    }
+
+    const linksHtml = p.links
+      .map(
+        (l) =>
+          `<a class="pill-btn ${l.primary ? 'pill-wine' : 'pill-outline-dark'}" href="${l.href}" ${l.download ? 'download' : 'target="_blank" rel="noopener"'}>${l.label}</a>`
+      )
+      .join('');
+
+    drawerContent.innerHTML = `
+      <span class="mono-micro mono-sand">${p.kicker}</span>
+      <h2 class="drawer-title">${p.title}</h2>
+      <p class="drawer-lead">${p.lead}</p>
+      <div class="drawer-tags">${tagsHtml}</div>
+      <div class="drawer-kpi-row">${kpisHtml}</div>
+      <div class="drawer-tabs" role="tablist">
+        <button type="button" class="drawer-tab${activeDrawerTab === 'overview' ? ' is-active' : ''}" data-dtab="overview">Overview &amp; Role</button>
+        <button type="button" class="drawer-tab${activeDrawerTab === 'decisions' ? ' is-active' : ''}" data-dtab="decisions">PM Decisions &amp; Guardrails</button>
+        ${hasPreview ? `<button type="button" class="drawer-tab${activeDrawerTab === 'preview' ? ' is-active' : ''}" data-dtab="preview">Live Preview</button>` : ''}
+      </div>
+      <div>${bodyHtml}</div>
+      <span class="mono-micro mono-berry" style="margin-top:24px;">ARTIFACTS &amp; LINKS</span>
+      <div class="drawer-links">${linksHtml}</div>
+    `;
+
+    drawerContent.querySelectorAll('[data-dtab]').forEach((b) => {
+      b.addEventListener('click', () => {
+        activeDrawerTab = b.dataset.dtab;
+        activeSubIdx = 0;
+        renderDrawer();
+      });
+    });
+
+    drawerContent.querySelectorAll('[data-sub-idx]').forEach((b) => {
+      b.addEventListener('click', () => {
+        activeSubIdx = Number(b.dataset.subIdx);
+        renderDrawer();
+      });
+    });
+
+    const dVid = drawerContent.querySelector('#drawer-demo-video');
+    if (dVid) {
+      dVid.muted = false;
+      dVid.volume = 1.0;
+    }
+  }
+
+  function openProjectDrawer(id, tab = 'overview') {
+    const idx = projects.findIndex((p) => p.id === id);
+    if (idx === -1) return;
+    if (ankDemoVideo && !ankDemoVideo.paused) ankDemoVideo.pause();
+    activeProjIdx = idx;
+    activeDrawerTab = tab;
+    activeSubIdx = 0;
+    renderDrawer();
+    drawerRoot?.classList.add('is-open');
+    drawerRoot?.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+  }
+
+  function closeDrawer() {
+    drawerContent?.querySelectorAll('video').forEach((v) => { if (!v.paused) v.pause(); });
+    drawerRoot?.classList.remove('is-open');
+    drawerRoot?.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('no-scroll');
+  }
+
+  drawerPrev?.addEventListener('click', () => {
+    activeProjIdx = (activeProjIdx - 1 + projects.length) % projects.length;
+    activeDrawerTab = 'overview';
+    renderDrawer();
+  });
+
+  drawerNext?.addEventListener('click', () => {
+    activeProjIdx = (activeProjIdx + 1) % projects.length;
+    activeDrawerTab = 'overview';
+    renderDrawer();
+  });
+
+  document.querySelectorAll('[data-drawer-close]').forEach((el) => el.addEventListener('click', closeDrawer));
+  document.querySelectorAll('[data-open-project]').forEach((el) => {
+    el.addEventListener('click', () => openProjectDrawer(el.dataset.openProject, el.dataset.openTab || 'overview'));
+  });
+
+  /* ---------- 13. Command Palette (⌘K) ---------- */
+  const cmdItems = [
+    { title: 'Download Resume PDF', sub: '1-page ATS resume — Digital Lending & Applied AI', tag: 'PDF', type: 'url', href: 'assets/pdfs/Vandana_Ajay_Dubey_PM_Resume.pdf' },
+    { title: 'Inspect Ank (useank.in)', sub: 'Flagship 0-to-1 AI personal finance product', tag: 'CASE', type: 'drawer', id: 'ank' },
+    { title: 'Try Pronto Live Demo', sub: 'Demand & Worker flows inside the live preview drawer', tag: 'DEMO', type: 'drawer', id: 'pronto', tab: 'preview' },
+    { title: 'Inspect Dazzl — AI Beauty Passport', sub: '214-review audit, LLM guardrails & 60-day pilot', tag: 'CASE', type: 'drawer', id: 'dazzl' },
+    { title: 'Inspect Schedule Pro for Snabbit', sub: 'Advance booking & backup fulfilment architecture', tag: 'CASE', type: 'drawer', id: 'snabbit' },
+    { title: 'Try Seller Lens Live Demo', sub: '90-day e-commerce profit & return diagnostics', tag: 'DEMO', type: 'drawer', id: 'seller-lens', tab: 'preview' },
+    { title: 'Inspect FundBridge — Offline RAG', sub: '86.7% recall@5 & 20/20 offline citation checks', tag: 'CASE', type: 'drawer', id: 'fundbridge' },
+    { title: 'Inspect GreatPM — Origin Build', sub: 'Where Vandana’s AI PM journey started', tag: 'ORIGIN', type: 'drawer', id: 'greatpm' },
+    { title: 'Switch to 60s Brief', sub: 'Jump straight to executive recruiter summary', tag: 'MODE', type: 'depth', depth: 'brief' },
+    { title: 'Switch to Full Portfolio', sub: 'Complete PM trade-offs, guardrails & artifacts', tag: 'MODE', type: 'depth', depth: 'full' }
+  ];
+
+  const cmdModal = document.getElementById('cmd-modal');
+  const cmdInput = document.getElementById('cmd-input');
+  const cmdList = document.getElementById('cmd-list');
+  const cmdOpenBtn = document.getElementById('cmd-open');
+  let cmdSelected = 0;
+  let cmdFiltered = [...cmdItems];
+
+  function renderCmdList() {
+    if (!cmdList) return;
+    if (!cmdFiltered.length) {
+      cmdList.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted-light);font-size:0.85rem;">No matches found.</div>`;
+      return;
+    }
+    cmdList.innerHTML = cmdFiltered
+      .map(
+        (item, idx) => `
+        <button type="button" class="cmd-item${idx === cmdSelected ? ' is-selected' : ''}" data-cmd-idx="${idx}" role="option">
+          <div>
+            <strong>${item.title}</strong>
+            <small>${item.sub}</small>
+          </div>
+          <span class="cmd-item-tag">${item.tag}</span>
+        </button>
+      `
+      )
+      .join('');
+    cmdList.querySelectorAll('.cmd-item').forEach((btn) => btn.addEventListener('click', () => execCmd(Number(btn.dataset.cmdIdx))));
+  }
+
+  function execCmd(idx) {
+    const item = cmdFiltered[idx];
+    if (!item) return;
+    closeCmd();
+    if (item.type === 'drawer') openProjectDrawer(item.id, item.tab || 'overview');
+    else if (item.type === 'url') window.open(item.href, '_blank', 'noopener,noreferrer');
+    else if (item.type === 'depth') setDepth(item.depth, true);
+  }
+
+  function openCmd() {
+    if (!cmdModal) return;
+    cmdModal.classList.add('is-open');
+    cmdModal.setAttribute('aria-hidden', 'false');
+    if (cmdInput) {
+      cmdInput.value = '';
+      cmdFiltered = [...cmdItems];
+      cmdSelected = 0;
+      renderCmdList();
+      setTimeout(() => cmdInput.focus(), 30);
+    }
+  }
+
+  function closeCmd() {
+    cmdModal?.classList.remove('is-open');
+    cmdModal?.setAttribute('aria-hidden', 'true');
+  }
+
+  cmdOpenBtn?.addEventListener('click', openCmd);
+  document.querySelectorAll('[data-cmd-close]').forEach((el) => el.addEventListener('click', closeCmd));
+  cmdInput?.addEventListener('input', () => {
+    const q = cmdInput.value.trim().toLowerCase();
+    cmdFiltered = cmdItems.filter((i) => i.title.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q) || i.tag.toLowerCase().includes(q));
+    cmdSelected = 0;
+    renderCmdList();
+  });
+
+  /* ---------- 14. Let's Talk Contact Modal + 1-Click Copy ---------- */
+  const contactModal = document.getElementById('contact-modal');
+
+  function openContact() {
+    closeMenu();
+    contactModal?.classList.add('is-open');
+    contactModal?.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+  }
+
+  function closeContact() {
+    contactModal?.classList.remove('is-open');
+    contactModal?.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('no-scroll');
+  }
+
+  document.querySelectorAll('[data-open-contact]').forEach((el) => el.addEventListener('click', openContact));
+  document.querySelectorAll('[data-contact-close]').forEach((el) => el.addEventListener('click', closeContact));
+
+  document.querySelectorAll('[data-copy-text]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const val = btn.dataset.copyText;
+      try {
+        await navigator.clipboard.writeText(val);
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      const prev = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      showToast(`Copied ${val}`);
+      setTimeout(() => { btn.textContent = prev; }, 1800);
+    });
+  });
+
+  /* ---------- 15. Fluid Custom Cursor, 3D Card Tilt, Magnetic CTAs & KPI Roll-Up ---------- */
+  if (!prefersReduced) {
+    // A. Fluid Custom Cursor Aura + Morphing Pill Label
+    const cursorAura = document.getElementById('cursor-aura');
+    const cursorLabel = document.getElementById('cursor-label');
+    if (cursorAura && window.matchMedia('(hover: hover)').matches) {
+      let cx = -100, cy = -100, tx = -100, ty = -100;
+      window.addEventListener('pointermove', (e) => {
+        tx = e.clientX;
+        ty = e.clientY;
+        cursorAura.classList.add('is-visible');
+        const target = e.target.closest('[data-cursor]');
+        if (target && !e.target.closest('button.pill-btn, a.pill-btn, .ank-action-pill')) {
+          cursorAura.classList.add('has-label');
+          if (cursorLabel) cursorLabel.textContent = target.dataset.cursor;
+        } else {
+          cursorAura.classList.remove('has-label');
+          if (cursorLabel) cursorLabel.textContent = '';
+        }
+      }, { passive: true });
+      document.addEventListener('pointerleave', () => cursorAura.classList.remove('is-visible'));
+      function tickCursor() {
+        cx += (tx - cx) * 0.2;
+        cy += (ty - cy) * 0.2;
+        cursorAura.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+        requestAnimationFrame(tickCursor);
+      }
+      requestAnimationFrame(tickCursor);
+    }
+
+    // B. 3D Perspective Tilt + Specular Glare on Featured Work Cards
+    document.querySelectorAll('.tilt-card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rx = ((y / rect.height) - 0.5) * -5;
+        const ry = ((x / rect.width) - 0.5) * 6;
+        card.style.setProperty('--gx', `${x.toFixed(0)}px`);
+        card.style.setProperty('--gy', `${y.toFixed(0)}px`);
+        card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    // C. Magnetic Pull on Primary Pills
+    document.querySelectorAll('.magnetic').forEach((btn) => {
+      btn.addEventListener('pointermove', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.16;
+        const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.2;
+        btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      });
+      btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
+    });
+
+    // D. Animated KPI Number Roll-Ups
+    function animateCount(el) {
+      if (el.dataset.counted === '1') return;
+      el.dataset.counted = '1';
+      const to = parseFloat(el.dataset.countTo || '0');
+      const dec = Number(el.dataset.countDecimals || 0);
+      const prefix = el.dataset.countPrefix || '';
+      const start = performance.now();
+      const dur = 950;
+      function tick(now) {
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const cur = (to * eased).toFixed(dec);
+        el.textContent = `${prefix}${cur}`;
+        if (t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+    setTimeout(() => {
+      document.querySelectorAll('[data-count-to]').forEach(animateCount);
+    }, 620);
+
+    // E. Tactile Cursor Spotlight on Dark Studio Panels & Scroll Choreography
+    document.querySelectorAll('.pm-stage, .dark-studio-panel, .closing-stage').forEach((panel) => {
+      panel.addEventListener('pointermove', (e) => {
+        const rect = panel.getBoundingClientRect();
+        panel.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(0)}px`);
+        panel.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(0)}px`);
+      }, { passive: true });
+    });
+
+    const revealTargets = document.querySelectorAll('.case-showcase, .ank-explorer, .dark-studio-panel, .origin-card, .exp-card-rich, .cred-card-rich, .closing-stage');
+    revealTargets.forEach((el) => el.classList.add('fx-reveal'));
+    if ('IntersectionObserver' in window) {
+      const revObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-in');
+              revObs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.04, rootMargin: '0px 0px 80px 0px' }
+      );
+      revealTargets.forEach((el) => revObs.observe(el));
+    } else {
+      revealTargets.forEach((el) => el.classList.add('is-in'));
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach((a) => {
+      a.addEventListener('click', () => {
+        const target = document.querySelector(a.getAttribute('href'));
+        target?.querySelectorAll('.fx-reveal').forEach((el) => el.classList.add('is-in'));
+      });
+    });
+  }
+
+  /* ---------- 16. Global Keyboard Shortcuts ---------- */
+  window.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      cmdModal?.classList.contains('is-open') ? closeCmd() : openCmd();
+      return;
+    }
+    if (contactModal?.classList.contains('is-open')) {
+      if (e.key === 'Escape') closeContact();
+      return;
+    }
+    if (lightbox?.classList.contains('is-open')) {
+      if (e.key === 'Escape') closeLightbox();
+      return;
+    }
+    if (cmdModal?.classList.contains('is-open')) {
+      if (e.key === 'Escape') closeCmd();
+      if (e.key === 'ArrowDown' && cmdFiltered.length) { e.preventDefault(); cmdSelected = (cmdSelected + 1) % cmdFiltered.length; renderCmdList(); }
+      if (e.key === 'ArrowUp' && cmdFiltered.length) { e.preventDefault(); cmdSelected = (cmdSelected - 1 + cmdFiltered.length) % cmdFiltered.length; renderCmdList(); }
+      if (e.key === 'Enter' && cmdFiltered.length) { e.preventDefault(); execCmd(cmdSelected); }
+      return;
+    }
+    if (menuOverlay?.classList.contains('is-open')) {
+      if (e.key === 'Escape') closeMenu();
+      return;
+    }
+    if (drawerRoot?.classList.contains('is-open')) {
+      if (e.key === 'Escape') closeDrawer();
+      if (e.key === 'ArrowRight') { activeProjIdx = (activeProjIdx + 1) % projects.length; activeDrawerTab = 'overview'; renderDrawer(); }
+      if (e.key === 'ArrowLeft') { activeProjIdx = (activeProjIdx - 1 + projects.length) % projects.length; activeDrawerTab = 'overview'; renderDrawer(); }
+    }
+  });
+})();

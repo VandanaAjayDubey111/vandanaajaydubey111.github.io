@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Seller Lens · Performance investigation</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="./index.html" aria-label="Seller Lens home"><span class="brandmark">sl<span>•</span></span><span>Seller Lens<small>Know what changed.</small></span></a>
+  <div class="eyebrow">YOUR WORKSPACE</div><label class="sr-only" for="workspace">Choose workspace</label><select id="workspace"></select><button id="new-workspace" class="text-button">＋ New workspace</button>
+  <nav aria-label="Main navigation"><button data-view="imports" title="Reports & imports" class="nav active"><span>1</span> Reports & imports</button><button data-view="overview" title="Overview" class="nav"><span>2</span> Overview</button><button data-view="decisions" title="Decisions & outcomes" class="nav"><span>3</span> Decisions & outcomes</button></nav>
+  <div class="side-note"><span class="status-dot"></span> Hosted simulation<p>Synthetic data · no uploads or live Amazon connection</p><button id="demo" class="text-button">Explore sample business ↗</button></div>
+  <div class="side-bottom">HELLOPM · ASSIGNMENT 5<br><span>Amazon India · INR</span></div>
+</aside>
+<main>
+  <header class="topbar"><span id="workspace-caption">A clearer view of your business</span><span class="badge" id="mode">LOCAL APP</span></header>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+  <section id="page" aria-live="polite"><div class="empty"><h1>Loading the simulated seller…</h1><p>Preparing browser calculations. The first visit may take a few moments.</p></div></section>
+</main>
+<dialog id="modal"><div id="modal-body"></div></dialog>
+<script src="./browser-api.js"></script>
+<script src="./dashboard.js"></script>
+<script src="./outcomes.js"></script>
+<script src="./app.js"></script>
+</body></html>
