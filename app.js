@@ -32,6 +32,65 @@
     }
   }
 
+  /* ---------- 1B. Split-Letter Hero Name, Blush Typewriter & Scroll-Scrubbed Approach ---------- */
+  document.querySelectorAll('[data-split-chars]').forEach((row) => {
+    const word = row.dataset.splitChars || row.textContent.trim();
+    row.innerHTML = [...word]
+      .map((ch) => (ch === ' ' ? '<span class="ch-space" aria-hidden="true"></span>' : `<span class="ch">${ch}</span>`))
+      .join('');
+  });
+
+  const twEl = document.getElementById('typewriter-text');
+  const twRoles = [
+    'Product Manager · Digital Lending (~₹6 Cr/mo @ TVS Credit)',
+    'Co-Builder of Ank (useank.in) · Privacy-First AI Finance',
+    'Human-in-the-Loop AI Workflows & Guardrails',
+    'IIM Bodh Gaya MBA · Open to exploring the world :D'
+  ];
+  if (twEl && !prefersReduced) {
+    let rIdx = 0;
+    let cIdx = twRoles[0].length;
+    let deleting = true;
+    setTimeout(function tickTw() {
+      const full = twRoles[rIdx];
+      if (deleting) {
+        cIdx--;
+        twEl.textContent = full.slice(0, cIdx);
+        if (cIdx <= 0) {
+          deleting = false;
+          rIdx = (rIdx + 1) % twRoles.length;
+          setTimeout(tickTw, 260);
+          return;
+        }
+        setTimeout(tickTw, 24);
+      } else {
+        cIdx++;
+        twEl.textContent = full.slice(0, cIdx);
+        if (cIdx >= full.length) {
+          deleting = true;
+          setTimeout(tickTw, 2100);
+          return;
+        }
+        setTimeout(tickTw, 42);
+      }
+    }, 1700);
+  }
+
+  const scrubEl = document.getElementById('scrub-words');
+  const accentWords = new Set(['Vandana', 'Ajay', 'Dubey', 'TVS', 'Credit', 'Services', '~₹6', 'Cr/month', 'Ank', 'IIM', 'Bodh', 'Gaya']);
+  let wordSpans = [];
+  if (scrubEl) {
+    const rawWords = scrubEl.textContent.trim().split(/\s+/);
+    scrubEl.innerHTML = rawWords
+      .map((w) => {
+        const clean = w.replace(/[.,—”"()]/g, '');
+        const acc = accentWords.has(clean) ? ' is-accent' : '';
+        return `<span class="w${acc}${prefersReduced ? ' is-lit' : ''}">${w}</span>`;
+      })
+      .join(' ');
+    wordSpans = [...scrubEl.querySelectorAll('.w')];
+  }
+
   /* ---------- 2. Hero PM Loop (STRICT 1-TO-1: 1 Stage = 1 Unique Project) ---------- */
   const pmOrder = ['tvs', 'dazzl', 'pronto', 'ank'];
   const pmNodesData = {
@@ -120,6 +179,7 @@
     activePmKey = key;
     pmNodeBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.pmNode === key));
 
+    pmSpotlight.dataset.tone = key;
     pmSpotlight.style.animation = 'none';
     void pmSpotlight.offsetWidth;
     pmSpotlight.style.animation = 'fadeUp 260ms var(--ease)';
@@ -130,12 +190,12 @@
         <h3 class="pm-spot-title">${data.title}</h3>
         <p class="pm-spot-desc">${data.desc}</p>
         <div class="pm-spot-metrics">
-          ${data.kpis.map((k) => `<div class="pm-spot-kpi"><strong>${k.val}</strong><span>${k.label}</span></div>`).join('')}
+          ${data.kpis.map((k, idx) => `<div class="pm-spot-kpi ${idx === 0 ? 'spot-kpi-a' : 'spot-kpi-b'}"><strong>${k.val}</strong><span>${k.label}</span></div>`).join('')}
         </div>
       </div>
       <div class="pm-spot-actions">
         <button type="button" class="pill-btn pill-wine" id="spot-primary">${data.primaryLabel}</button>
-        <button type="button" class="pill-btn pill-outline-dark" id="spot-secondary">${data.secondaryLabel}</button>
+        <button type="button" class="pill-btn pill-white-elevated" id="spot-secondary">${data.secondaryLabel}</button>
       </div>
     `;
 
@@ -222,6 +282,13 @@
         const centerRatio = 1 - Math.abs((rect.top + rect.height / 2) - vh * 0.52) / (vh * 0.72);
         const clamped = Math.min(1, Math.max(0, centerRatio));
         reelCard.style.setProperty('--reel-scale', (0.93 + clamped * 0.07).toFixed(4));
+      }
+
+      if (scrubEl && wordSpans.length) {
+        const rect = scrubEl.getBoundingClientRect();
+        const p = Math.min(1, Math.max(0.08, (vh * 0.88 - rect.top) / (vh * 0.58 + rect.height * 0.4)));
+        const litCount = Math.round(p * wordSpans.length);
+        wordSpans.forEach((sp, i) => sp.classList.toggle('is-lit', i < litCount));
       }
     }
   }
@@ -1195,36 +1262,8 @@
     });
   });
 
-  /* ---------- 15. Fluid Custom Cursor, 3D Card Tilt, Magnetic CTAs & KPI Roll-Up ---------- */
+  /* ---------- 15. 3D Card Tilt, Magnetic CTAs & KPI Roll-Up (Clean Native Cursor!) ---------- */
   if (!prefersReduced) {
-    // A. Fluid Custom Cursor Aura + Morphing Pill Label
-    const cursorAura = document.getElementById('cursor-aura');
-    const cursorLabel = document.getElementById('cursor-label');
-    if (cursorAura && window.matchMedia('(hover: hover)').matches) {
-      let cx = -100, cy = -100, tx = -100, ty = -100;
-      window.addEventListener('pointermove', (e) => {
-        tx = e.clientX;
-        ty = e.clientY;
-        cursorAura.classList.add('is-visible');
-        const target = e.target.closest('[data-cursor]');
-        if (target && !e.target.closest('button.pill-btn, a.pill-btn, .ank-action-pill')) {
-          cursorAura.classList.add('has-label');
-          if (cursorLabel) cursorLabel.textContent = target.dataset.cursor;
-        } else {
-          cursorAura.classList.remove('has-label');
-          if (cursorLabel) cursorLabel.textContent = '';
-        }
-      }, { passive: true });
-      document.addEventListener('pointerleave', () => cursorAura.classList.remove('is-visible'));
-      function tickCursor() {
-        cx += (tx - cx) * 0.2;
-        cy += (ty - cy) * 0.2;
-        cursorAura.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
-        requestAnimationFrame(tickCursor);
-      }
-      requestAnimationFrame(tickCursor);
-    }
-
     // B. 3D Perspective Tilt + Specular Glare on Featured Work Cards
     document.querySelectorAll('.tilt-card').forEach((card) => {
       card.addEventListener('pointermove', (e) => {
