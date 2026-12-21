@@ -121,13 +121,20 @@
     if (!prefersReduced) twTimer = setTimeout(tickTw, 2400);
   });
 
-  // HTML5 <audio> PCM WAV Synth Engine (Same reliable audio pipeline as <video> — zero AudioContext lag!)
+  // Airy Crystal Wind-Chime HTML5 <audio> Engine (Muted OFF by default — soft pentatonic wind chimes!)
   let sfxEnabled = false;
   const wavCache = new Map();
+  const chimeNotes = [
+    [{ f: 783.99, d: 0.65, t: 0, a: 0.24 }, { f: 1174.66, d: 0.72, t: 0.055, a: 0.16 }],
+    [{ f: 880.00, d: 0.65, t: 0, a: 0.22 }, { f: 1318.51, d: 0.72, t: 0.06, a: 0.16 }],
+    [{ f: 1046.50, d: 0.68, t: 0, a: 0.21 }, { f: 1567.98, d: 0.75, t: 0.05, a: 0.15 }],
+    [{ f: 1174.66, d: 0.68, t: 0, a: 0.2 }, { f: 1760.00, d: 0.76, t: 0.06, a: 0.14 }]
+  ];
+  let chimeStep = 0;
 
   function buildWavUrl(notes) {
     const sr = 22050;
-    const totalSec = Math.max(...notes.map((n) => (n.t || 0) + n.d)) + 0.04;
+    const totalSec = Math.max(...notes.map((n) => (n.t || 0) + n.d)) + 0.08;
     const numSamples = Math.ceil(sr * totalSec);
     const buf = new ArrayBuffer(44 + numSamples * 2);
     const v = new DataView(buf);
@@ -147,18 +154,24 @@
     v.setUint32(40, numSamples * 2, true);
 
     const mix = new Float32Array(numSamples);
-    notes.forEach(({ f, d, t = 0, a = 0.55 }) => {
+    notes.forEach(({ f, d, t = 0, a = 0.22 }) => {
       const s0 = Math.floor(t * sr);
       const len = Math.floor(d * sr);
       for (let i = 0; i < len && s0 + i < numSamples; i++) {
         const dt = i / sr;
-        const env = Math.min(1, dt / 0.008) * Math.exp(-dt * (6.2 / d));
-        const wave = Math.sin(2 * Math.PI * f * dt) + 0.35 * Math.sin(2 * Math.PI * f * 2 * dt);
-        mix[s0 + i] += wave * env * a;
+        // Soft velvet attack + airy long chime decay + subtle breeze shimmer
+        const attack = Math.min(1, dt / 0.028);
+        const smoothAttack = attack * attack * (3 - 2 * attack);
+        const decay = Math.exp(-dt * (4.4 / d));
+        const shimmer = 1 + 0.06 * Math.sin(2 * Math.PI * 3.8 * dt);
+        const fundamental = Math.sin(2 * Math.PI * f * dt);
+        const harmonic2 = 0.14 * Math.sin(2 * Math.PI * f * 2.0 * dt) * Math.exp(-dt * 5.5);
+        const chimePartial = 0.11 * Math.sin(2 * Math.PI * f * 2.756 * dt) * Math.exp(-dt * 8.5);
+        mix[s0 + i] += (fundamental + harmonic2 + chimePartial) * smoothAttack * decay * shimmer * a;
       }
     });
     for (let i = 0; i < numSamples; i++) {
-      const clamped = Math.max(-0.95, Math.min(0.95, mix[i]));
+      const clamped = Math.max(-0.92, Math.min(0.92, mix[i]));
       v.setInt16(44 + i * 2, clamped * 32767, true);
     }
     const bytes = new Uint8Array(buf);
@@ -178,22 +191,25 @@
         wavCache.set(key, url);
       }
       const audio = new Audio(url);
-      audio.volume = 0.85;
+      audio.volume = 0.72;
       audio.play().catch(() => {});
     } catch (_) {}
   }
 
-  function playTone(freq = 540, dur = 0.16) {
-    const f = Math.round(freq);
-    playWavKey(`t_${f}`, [{ f, d: Math.max(0.14, dur), a: 0.55 }]);
+  function playTone() {
+    const idx = chimeStep % chimeNotes.length;
+    chimeStep++;
+    playWavKey(`wc_${idx}`, chimeNotes[idx]);
   }
 
   function playChime() {
-    playWavKey('chime_4', [
-      { f: 523.25, d: 0.24, t: 0.0, a: 0.45 },
-      { f: 659.25, d: 0.24, t: 0.075, a: 0.45 },
-      { f: 783.99, d: 0.26, t: 0.15, a: 0.45 },
-      { f: 1046.5, d: 0.34, t: 0.225, a: 0.5 }
+    playWavKey('wind_breeze_full', [
+      { f: 783.99, d: 0.9, t: 0.0, a: 0.2 },
+      { f: 1046.5, d: 0.95, t: 0.09, a: 0.2 },
+      { f: 1174.66, d: 0.95, t: 0.19, a: 0.19 },
+      { f: 1318.51, d: 1.05, t: 0.30, a: 0.18 },
+      { f: 1567.98, d: 1.15, t: 0.42, a: 0.17 },
+      { f: 2093.0, d: 1.25, t: 0.56, a: 0.14 }
     ]);
   }
 
@@ -356,7 +372,6 @@
         loopCelebrated = true;
         spawnStageBurst();
         playChime();
-        showToast('★ Full 0→1 PM Loop Explored — Ready to Ship!');
       }
     } else {
       if (stageQuestLabel) stageQuestLabel.textContent = `0→1 PM LOOP · ${count} / 4 EXPLORED`;
@@ -507,13 +522,14 @@
     sfxEnabled = !sfxEnabled;
     sfxBtn.classList.toggle('is-on', sfxEnabled);
     sfxBtn.setAttribute('aria-pressed', String(sfxEnabled));
-    sfxBtn.textContent = sfxEnabled ? '🔊 Sound: ON' : '🔇 Sound';
+    sfxBtn.textContent = sfxEnabled ? '🔊 Chimes: ON' : '🔇 Chimes';
     if (sfxEnabled) {
-      playWavKey('sfx_on', [
-        { f: 523.25, d: 0.18, t: 0.0, a: 0.5 },
-        { f: 783.99, d: 0.28, t: 0.09, a: 0.52 }
+      playWavKey('wind_breeze_on', [
+        { f: 1046.5, d: 0.85, t: 0.0, a: 0.2 },
+        { f: 1318.51, d: 0.9, t: 0.10, a: 0.19 },
+        { f: 1567.98, d: 0.95, t: 0.22, a: 0.18 },
+        { f: 2093.0, d: 1.05, t: 0.35, a: 0.15 }
       ]);
-      showToast('🔊 Tactile UI Sound ON — click stages & falling PM words!');
     }
   });
 
@@ -685,11 +701,6 @@
         briefBannerEl.classList.add('is-pulsing');
         setTimeout(() => briefBannerEl.classList.remove('is-pulsing'), 1100);
       }
-      showToast(
-        depth === 'brief'
-          ? '60s Brief — Jumped to executive summary'
-          : 'Full Portfolio — Showing full case studies & narrative'
-      );
     }
   }
 
