@@ -615,11 +615,12 @@ html[data-view-depth="brief"] .full-only { display: none !important; }
 }
 .pm-catch-hud.is-ping { transform: scale(1.05); border-color: var(--wine); }
 .pm-catch-hud.is-complete {
-  background: #3A6D67;
-  border-color: #2F5B56;
-  color: #FFFFFF;
+  background: linear-gradient(90deg, #FBF0E2 0%, #FCE9EE 100%);
+  border-color: #D9A78E;
+  color: #2B1D19;
+  box-shadow: 0 8px 22px rgba(184, 66, 94, 0.14);
 }
-.catch-dots { display: inline-flex; gap: 4px; }
+.catch-dots { display: inline-flex; gap: 5px; }
 .catch-dots i {
   width: 8px;
   height: 8px;
@@ -627,24 +628,25 @@ html[data-view-depth="brief"] .full-only { display: none !important; }
   background: rgba(43, 29, 25, 0.16);
   transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1), background 200ms ease;
 }
-.catch-dots i.is-lit { transform: scale(1.2); }
-.catch-dots i:nth-child(1).is-lit { background: #B8425E; }
-.catch-dots i:nth-child(2).is-lit { background: #3A6D67; }
-.catch-dots i:nth-child(3).is-lit { background: #A85424; }
-.catch-dots i:nth-child(4).is-lit { background: #7A3B74; }
-.catch-dots i:nth-child(5).is-lit { background: #F7BFC9; }
+.catch-dots i.is-lit { transform: scale(1.18); }
+.catch-dots i:nth-child(1).is-lit { background: #C44D6B; }
+.catch-dots i:nth-child(2).is-lit { background: #4A857E; }
+.catch-dots i:nth-child(3).is-lit { background: #C88A55; }
+.catch-dots i:nth-child(4).is-lit { background: #B87998; }
+.catch-dots i:nth-child(5).is-lit { background: #E495A9; }
 .catch-reset {
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  background: rgba(255, 255, 255, 0.14);
-  color: #FFFFFF;
+  border: 1px solid rgba(184, 66, 94, 0.35);
+  background: #FFFFFF;
+  color: #9E2F4B;
   font-family: var(--font-mono);
   font-size: 0.65rem;
   font-weight: 700;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: var(--radius-pill);
   cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
 }
-.catch-reset:hover { background: var(--wine); border-color: var(--wine); }
+.catch-reset:hover { background: var(--wine); border-color: var(--wine); color: #FFFFFF; }
 
 .pm-stage {
   position: relative;

@@ -121,59 +121,80 @@
     if (!prefersReduced) twTimer = setTimeout(tickTw, 2400);
   });
 
-  // Warm Tactile Web Audio API Synth (Muted OFF by default — awaits AudioContext.resume() cleanly!)
+  // HTML5 <audio> PCM WAV Synth Engine (Same reliable audio pipeline as <video> — zero AudioContext lag!)
   let sfxEnabled = false;
-  let audioCtx = null;
+  const wavCache = new Map();
 
-  function ensureAudioCtx() {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    if (!audioCtx) audioCtx = new AC();
-    return audioCtx;
+  function buildWavUrl(notes) {
+    const sr = 22050;
+    const totalSec = Math.max(...notes.map((n) => (n.t || 0) + n.d)) + 0.04;
+    const numSamples = Math.ceil(sr * totalSec);
+    const buf = new ArrayBuffer(44 + numSamples * 2);
+    const v = new DataView(buf);
+    const str = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+    str(0, 'RIFF');
+    v.setUint32(4, 36 + numSamples * 2, true);
+    str(8, 'WAVE');
+    str(12, 'fmt ');
+    v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true);
+    v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true);
+    v.setUint32(28, sr * 2, true);
+    v.setUint16(32, 2, true);
+    v.setUint16(34, 16, true);
+    str(36, 'data');
+    v.setUint32(40, numSamples * 2, true);
+
+    const mix = new Float32Array(numSamples);
+    notes.forEach(({ f, d, t = 0, a = 0.55 }) => {
+      const s0 = Math.floor(t * sr);
+      const len = Math.floor(d * sr);
+      for (let i = 0; i < len && s0 + i < numSamples; i++) {
+        const dt = i / sr;
+        const env = Math.min(1, dt / 0.008) * Math.exp(-dt * (6.2 / d));
+        const wave = Math.sin(2 * Math.PI * f * dt) + 0.35 * Math.sin(2 * Math.PI * f * 2 * dt);
+        mix[s0 + i] += wave * env * a;
+      }
+    });
+    for (let i = 0; i < numSamples; i++) {
+      const clamped = Math.max(-0.95, Math.min(0.95, mix[i]));
+      v.setInt16(44 + i * 2, clamped * 32767, true);
+    }
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 8192) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+    }
+    return 'data:audio/wav;base64,' + btoa(bin);
   }
 
-  function scheduleNote(ctx, freq, dur, type, vol, delaySec = 0) {
-    const now = ctx.currentTime + delaySec;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    osc.frequency.exponentialRampToValueAtTime(freq * 1.015, now + 0.02);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(vol, now + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + dur + 0.02);
-  }
-
-  function playTone(freq = 540, dur = 0.14, type = 'triangle', vol = 0.2) {
+  function playWavKey(key, notes) {
     if (!sfxEnabled) return;
     try {
-      const ctx = ensureAudioCtx();
-      if (!ctx) return;
-      if (ctx.state === 'suspended') {
-        ctx.resume().then(() => scheduleNote(ctx, freq, dur, type, vol, 0)).catch(() => {});
-      } else {
-        scheduleNote(ctx, freq, dur, type, vol, 0);
+      let url = wavCache.get(key);
+      if (!url) {
+        url = buildWavUrl(notes);
+        wavCache.set(key, url);
       }
+      const audio = new Audio(url);
+      audio.volume = 0.85;
+      audio.play().catch(() => {});
     } catch (_) {}
+  }
+
+  function playTone(freq = 540, dur = 0.16) {
+    const f = Math.round(freq);
+    playWavKey(`t_${f}`, [{ f, d: Math.max(0.14, dur), a: 0.55 }]);
   }
 
   function playChime() {
-    if (!sfxEnabled) return;
-    try {
-      const ctx = ensureAudioCtx();
-      if (!ctx) return;
-      const run = () => {
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
-          scheduleNote(ctx, f, 0.24, 'triangle', 0.22, i * 0.08)
-        );
-      };
-      if (ctx.state === 'suspended') ctx.resume().then(run).catch(() => {});
-      else run();
-    } catch (_) {}
+    playWavKey('chime_4', [
+      { f: 523.25, d: 0.24, t: 0.0, a: 0.45 },
+      { f: 659.25, d: 0.24, t: 0.075, a: 0.45 },
+      { f: 783.99, d: 0.26, t: 0.15, a: 0.45 },
+      { f: 1046.5, d: 0.34, t: 0.225, a: 0.5 }
+    ]);
   }
 
   const scrubEl = document.getElementById('scrub-words');
@@ -488,15 +509,10 @@
     sfxBtn.setAttribute('aria-pressed', String(sfxEnabled));
     sfxBtn.textContent = sfxEnabled ? '🔊 Sound: ON' : '🔇 Sound';
     if (sfxEnabled) {
-      const ctx = ensureAudioCtx();
-      if (ctx) {
-        const chime = () => {
-          scheduleNote(ctx, 523.25, 0.16, 'triangle', 0.22, 0);
-          scheduleNote(ctx, 783.99, 0.22, 'triangle', 0.22, 0.09);
-        };
-        if (ctx.state === 'suspended') ctx.resume().then(chime).catch(() => {});
-        else chime();
-      }
+      playWavKey('sfx_on', [
+        { f: 523.25, d: 0.18, t: 0.0, a: 0.5 },
+        { f: 783.99, d: 0.28, t: 0.09, a: 0.52 }
+      ]);
       showToast('🔊 Tactile UI Sound ON — click stages & falling PM words!');
     }
   });
