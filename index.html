@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=28" />
+  <link rel="stylesheet" href="styles.css?v=29" />
 </head>
 <body>
   <!-- Fast Numeric Preloader (000 -> 100) -->
@@ -185,11 +185,12 @@
           <p class="hero-subline">
             Building <em>0-to-1</em> consumer fintech &amp; <em>AI products</em> that earn trust — not eye-rolls.
           </p>
-          <div class="hero-typewriter" aria-live="polite">
+          <button type="button" class="hero-typewriter" id="hero-typewriter" aria-live="polite" title="Click to cycle role highlights">
             <span class="tw-arrow">→</span>
             <span id="typewriter-text">Product Manager · Digital Lending (~₹6 Cr/mo @ TVS Credit)</span>
             <span class="tw-caret" aria-hidden="true">▌</span>
-          </div>
+            <span class="tw-next-hint" aria-hidden="true">↻</span>
+          </button>
 
           <!-- Gamified PM Sprint Catch Bar -->
           <div class="pm-catch-hud" id="pm-catch-hud" aria-live="polite">
@@ -202,12 +203,20 @@
         </div>
       </div>
 
-      <!-- PM-NATIVE SYSTEM LOOP STAGE (Each Node = Strictly 1 Project — Zero Mixing!) -->
+      <!-- PM-NATIVE PLAYABLE SYSTEM LOOP STAGE (Gamified 0 → 1 Mission Control) -->
       <div class="pm-stage" id="pm-stage">
+        <div class="stage-burst-layer" id="stage-burst-layer" aria-hidden="true"></div>
         <div class="stage-top-hud">
-          <span class="stage-chip"><span class="stage-pulse" aria-hidden="true"></span>HOW I BUILD · 0 → 1</span>
+          <div class="stage-quest-pill" id="stage-quest-pill" aria-live="polite">
+            <span class="stage-pulse" aria-hidden="true"></span>
+            <span id="stage-quest-label">0→1 PM LOOP · 1 / 4 EXPLORED</span>
+            <span class="quest-segs" id="quest-segs" aria-hidden="true">
+              <i class="is-lit"></i><i></i><i></i><i></i>
+            </span>
+          </div>
           <div class="stage-step-controls">
-            <span class="stage-hint">CLICK A STAGE OR STEP THROUGH</span>
+            <button type="button" class="stage-toggle-btn" id="pm-autotour" aria-pressed="false" title="Auto-step through all 4 PM stages">▶ Auto-Tour</button>
+            <button type="button" class="stage-toggle-btn" id="pm-sfx-toggle" aria-pressed="false" title="Toggle subtle tactile UI sound">🔇 Sound</button>
             <button type="button" class="stage-mini-btn" id="pm-prev-node" aria-label="Previous PM stage">←</button>
             <button type="button" class="stage-mini-btn" id="pm-next-node" aria-label="Next PM stage">→</button>
           </div>
@@ -248,31 +257,35 @@
               <line x1="118" y1="244" x2="230" y2="160" stroke="#F7BFC9" stroke-opacity="0.22" stroke-dasharray="4 5" />
             </svg>
 
-            <div class="pm-core-hub">
-              <span>0 → 1</span>
-              <small>PM LOOP</small>
+            <div class="pm-core-hub" id="pm-core-hub">
+              <svg class="hub-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="hub-ring-bg" cx="50" cy="50" r="45" />
+                <circle class="hub-ring-fg" id="hub-ring-fg" cx="50" cy="50" r="45" />
+              </svg>
+              <span id="hub-main-txt">0 → 1</span>
+              <small id="hub-sub-txt">1 / 4 LOOP</small>
             </div>
 
             <!-- Strict 1-to-1 mapping: 1 Stage = 1 Unique Project -->
-            <button type="button" class="pm-node node-tl is-active" data-pm-node="tvs" data-cursor="SWITCH ↻">
+            <button type="button" class="pm-node node-tl is-active is-visited" data-pm-node="tvs">
               <span class="node-step">01 · DISCOVER</span>
               <strong>TVS Credit</strong>
               <em>Digital Lending Scale</em>
             </button>
 
-            <button type="button" class="pm-node node-tr" data-pm-node="dazzl" data-cursor="SWITCH ↻">
+            <button type="button" class="pm-node node-tr" data-pm-node="dazzl">
               <span class="node-step">02 · DEFINE</span>
               <strong>Dazzl</strong>
               <em>AI Guardrails &amp; PRD</em>
             </button>
 
-            <button type="button" class="pm-node node-br" data-pm-node="pronto" data-cursor="SWITCH ↻">
+            <button type="button" class="pm-node node-br" data-pm-node="pronto">
               <span class="node-step">03 · PROTOTYPE</span>
               <strong>Pronto</strong>
               <em>Live Marketplace Flows</em>
             </button>
 
-            <button type="button" class="pm-node node-bl" data-pm-node="ank" data-cursor="SWITCH ↻">
+            <button type="button" class="pm-node node-bl" data-pm-node="ank">
               <span class="node-step">04 · SHIP</span>
               <strong>Ank (Live)</strong>
               <em>0→1 AI Personal Finance</em>
@@ -283,29 +296,29 @@
           <div class="pm-spotlight" id="pm-spotlight" aria-live="polite"></div>
         </div>
 
-        <!-- Clean Universal Portfolio Bar -->
+        <!-- Clean Universal Portfolio Bar (Clickable Proof Jumps!) -->
         <div class="stage-bottom-bar">
           <div class="stage-kpis">
-            <div class="stage-kpi kpi-blush">
-              <span class="kpi-src">TVS CREDIT</span>
+            <a class="stage-kpi kpi-blush" href="#experience">
+              <span class="kpi-src">TVS CREDIT ↗</span>
               <strong><span class="kpi-num" data-count-prefix="~₹" data-count-to="6" data-count-decimals="0">~₹6</span> Cr<span class="kpi-unit">/mo</span></strong>
               <small>0→1 loan disbursals (4.5× YoY)</small>
-            </div>
-            <div class="stage-kpi kpi-mint">
-              <span class="kpi-src">TVS CREDIT</span>
+            </a>
+            <a class="stage-kpi kpi-mint" href="#product-calls">
+              <span class="kpi-src">TVS CREDIT ↗</span>
               <strong><span class="kpi-num" data-count-prefix="+" data-count-to="4.6" data-count-decimals="1">+4.6</span> <span class="kpi-unit">pp</span></strong>
               <small>Disbursal-to-lead lift on flat leads</small>
-            </div>
-            <div class="stage-kpi kpi-cream">
-              <span class="kpi-src">TVS CREDIT</span>
+            </a>
+            <a class="stage-kpi kpi-cream" href="#experience">
+              <span class="kpi-src">TVS CREDIT ↗</span>
               <strong><span class="kpi-num" data-count-to="2.1" data-count-decimals="1">2.1</span><span class="kpi-unit">×</span></strong>
               <small>Post voice-qualification growth</small>
-            </div>
-            <div class="stage-kpi kpi-lilac">
-              <span class="kpi-src">CO-BUILT 0→1</span>
+            </a>
+            <a class="stage-kpi kpi-lilac" href="#flagship">
+              <span class="kpi-src">CO-BUILT 0→1 ↗</span>
               <strong>Ank <span class="kpi-unit">Live</span></strong>
               <small>Privacy-first AI personal finance</small>
-            </div>
+            </a>
           </div>
 
           <div class="stage-actions">
@@ -1073,6 +1086,6 @@
     </figure>
   </div>
 
-  <script src="app.js?v=28" defer></script>
+  <script src="app.js?v=29" defer></script>
 </body>
 </html>

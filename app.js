@@ -70,39 +70,81 @@
   });
 
   const twEl = document.getElementById('typewriter-text');
+  const twBtn = document.getElementById('hero-typewriter');
   const twRoles = [
     'Product Manager · Digital Lending (~₹6 Cr/mo @ TVS Credit)',
     'Co-Builder of Ank (useank.in) · Privacy-First AI Finance',
     'Human-in-the-Loop AI Workflows & Guardrails',
     'IIM Bodh Gaya MBA · Open to exploring the world :D'
   ];
-  if (twEl && !prefersReduced) {
-    let rIdx = 0;
-    let cIdx = twRoles[0].length;
-    let deleting = true;
-    setTimeout(function tickTw() {
-      const full = twRoles[rIdx];
-      if (deleting) {
-        cIdx--;
-        twEl.textContent = full.slice(0, cIdx);
-        if (cIdx <= 0) {
-          deleting = false;
-          rIdx = (rIdx + 1) % twRoles.length;
-          setTimeout(tickTw, 260);
-          return;
-        }
-        setTimeout(tickTw, 24);
-      } else {
-        cIdx++;
-        twEl.textContent = full.slice(0, cIdx);
-        if (cIdx >= full.length) {
-          deleting = true;
-          setTimeout(tickTw, 2100);
-          return;
-        }
-        setTimeout(tickTw, 42);
+  let twTimer = null;
+  let rIdx = 0;
+  let cIdx = twRoles[0].length;
+  let deleting = true;
+
+  function tickTw() {
+    if (!twEl) return;
+    const full = twRoles[rIdx];
+    if (deleting) {
+      cIdx--;
+      twEl.textContent = full.slice(0, cIdx);
+      if (cIdx <= 0) {
+        deleting = false;
+        rIdx = (rIdx + 1) % twRoles.length;
+        twTimer = setTimeout(tickTw, 240);
+        return;
       }
-    }, 1700);
+      twTimer = setTimeout(tickTw, 24);
+    } else {
+      cIdx++;
+      twEl.textContent = full.slice(0, cIdx);
+      if (cIdx >= full.length) {
+        deleting = true;
+        twTimer = setTimeout(tickTw, 2100);
+        return;
+      }
+      twTimer = setTimeout(tickTw, 40);
+    }
+  }
+
+  if (twEl && !prefersReduced) {
+    twTimer = setTimeout(tickTw, 1700);
+  }
+  twBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    clearTimeout(twTimer);
+    rIdx = (rIdx + 1) % twRoles.length;
+    cIdx = twRoles[rIdx].length;
+    deleting = true;
+    if (twEl) twEl.textContent = twRoles[rIdx];
+    playTone(540, 0.06);
+    if (!prefersReduced) twTimer = setTimeout(tickTw, 2400);
+  });
+
+  // Subtle Optional Web Audio API Tactile Synth (Muted OFF by default!)
+  let sfxEnabled = false;
+  let audioCtx = null;
+  function playTone(freq = 520, dur = 0.07, type = 'sine') {
+    if (!sfxEnabled) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.045, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  function playChime() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.14, 'triangle'), i * 85));
   }
 
   const scrubEl = document.getElementById('scrub-words');
@@ -120,13 +162,18 @@
     wordSpans = [...scrubEl.querySelectorAll('.w')];
   }
 
-  /* ---------- 2. Hero PM Loop (STRICT 1-TO-1: 1 Stage = 1 Unique Project) ---------- */
+  /* ---------- 2. Gamified Playable 0 -> 1 PM Loop (STRICT 1-TO-1: 1 Stage = 1 Project) ---------- */
   const pmOrder = ['tvs', 'dazzl', 'pronto', 'ank'];
   const pmNodesData = {
     tvs: {
       tag: '01 · DISCOVER & SCALE · TVS CREDIT SERVICES',
       title: 'Scaled 0-to-1 Personal Loans to ~₹6 Cr/mo',
       desc: 'Instead of pouring budget into more cold leads, I diagnosed Leads → Disbursal cohort drop-offs and tightened borrower-fit filtering — lifting conversion on flat lead volume alongside a Jan 2026 voice lead-qualification rollout.',
+      riskDesc: 'The tempting trap was buying more top-of-funnel leads — which inflates CAC and clogs telesales agents with low-intent calls instead of fixing conversion leaks.',
+      signals: [
+        { name: 'Funnel Diagnostics', pct: 96 },
+        { name: '0→1 Scale Rigor', pct: 94 }
+      ],
       kpis: [
         { val: '+4.6 pp', label: 'Monthly disbursal-to-lead lift' },
         { val: '4.5× YoY', label: 'Monthly disbursal volume growth' }
@@ -142,6 +189,11 @@
       tag: '02 · DEFINE & AI GUARDRAILS · DAZZL',
       title: 'Dazzl — AI Beauty Passport & Skill Loop',
       desc: 'Audited 214 reviews across 5 platforms and proved ~3 in 4 service misses weren’t forgetfulness — they were execution gaps. Designed a confidence-gated LLM passport (≥0.85 verbatim quote gate + <92% auto-freeze pilot).',
+      riskDesc: 'Shipping an unverified LLM summary risks hallucinated allergies or skin preferences — one bad beauty appointment permanently kills trust and repeat retention.',
+      signals: [
+        { name: 'AI Guardrail Design', pct: 97 },
+        { name: 'User Discovery', pct: 93 }
+      ],
       kpis: [
         { val: '214 Reviews', label: 'Audited across 5 platforms' },
         { val: '≥0.85 Gate', label: 'Confidence + verbatim quote check' }
@@ -157,6 +209,11 @@
       tag: '03 · PROTOTYPE & SYSTEMS · PRONTO',
       title: 'Pronto — Peak-Hour Reliability & Forecasting',
       desc: 'Nobody wants a ₹100 apology coupon when their 8 AM home-help cancels. Architected a 3-PRD reliability loop (honest slot gating, pre-committed worker supply, Zone × Hour forecasting) backed by two live clickable flows.',
+      riskDesc: 'Handing out reactive coupons hides supply-side shortfalls without fixing missed morning slots — driving permanent churn back to offline domestic help.',
+      signals: [
+        { name: 'Marketplace Systems', pct: 95 },
+        { name: 'Live Prototyping', pct: 92 }
+      ],
       kpis: [
         { val: '3 PRDs', label: 'Demand, Supply & Forecasting Brain' },
         { val: '≥95% Gate', label: 'Automated fulfilment kill-switch' }
@@ -173,6 +230,11 @@
       tag: '04 · SHIP 0-TO-1 LIVE · ANK',
       title: 'Ank — Privacy-First AI Personal Finance',
       desc: 'Co-built a live Early Access app (useank.in) for Indian bank, credit-card, and UPI PDFs with zero logins, zero OTPs, and zero SMS access — owning user journeys, HITL override rules, and ruthless statement QA.',
+      riskDesc: 'Asking for bank logins or silently overwriting manual category edits breaks consumer trust instantly — especially with sensitive Indian household finances.',
+      signals: [
+        { name: 'HITL AI Trust UX', pct: 98 },
+        { name: 'Live 0→1 Shipping', pct: 96 }
+      ],
       kpis: [
         { val: 'HITL Rules', label: 'Manual edits always outrank AI' },
         { val: 'Early Access', label: 'Live across Web & Mobile' }
@@ -190,7 +252,67 @@
   const pmNodeBtns = [...document.querySelectorAll('[data-pm-node]')];
   const pmStage = document.getElementById('pm-stage');
   const pmTilt = document.getElementById('pm-stage-tilt');
+  const stageBurstLayer = document.getElementById('stage-burst-layer');
+  const stageQuestPill = document.getElementById('stage-quest-pill');
+  const stageQuestLabel = document.getElementById('stage-quest-label');
+  const questSegs = [...document.querySelectorAll('#quest-segs i')];
+  const hubRingFg = document.getElementById('hub-ring-fg');
+  const pmCoreHub = document.getElementById('pm-core-hub');
+  const hubMainTxt = document.getElementById('hub-main-txt');
+  const hubSubTxt = document.getElementById('hub-sub-txt');
+  const autoTourBtn = document.getElementById('pm-autotour');
+  const sfxBtn = document.getElementById('pm-sfx-toggle');
+  const visitedStages = new Set(['tvs']);
+  let loopCelebrated = false;
+  let autoTourTimer = null;
   let activePmKey = 'tvs';
+  let activeSpotLens = 'shipped';
+
+  function spawnStageBurst() {
+    if (!stageBurstLayer || !pmStage) return;
+    const colors = ['#FBD0D9', '#C6ECE5', '#F3DEC5', '#E9CCF0', '#FFFFFF'];
+    const r = pmStage.getBoundingClientRect();
+    [0.25, 0.5, 0.75].forEach((fx) => {
+      for (let i = 0; i < 10; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'burst-dot';
+        const ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
+        const dist = 36 + Math.random() * 72;
+        dot.style.left = `${r.width * fx}px`;
+        dot.style.top = `${r.height * 0.36}px`;
+        dot.style.background = colors[i % colors.length];
+        dot.style.setProperty('--bx', `${(Math.cos(ang) * dist).toFixed(1)}px`);
+        dot.style.setProperty('--by', `${(Math.sin(ang) * dist).toFixed(1)}px`);
+        stageBurstLayer.appendChild(dot);
+        setTimeout(() => dot.remove(), 720);
+      }
+    });
+  }
+
+  function updateLoopQuestProgress() {
+    const count = visitedStages.size;
+    questSegs.forEach((s, idx) => s.classList.toggle('is-lit', idx < count));
+    if (hubRingFg) {
+      const circ = 283;
+      hubRingFg.style.strokeDashoffset = `${Math.round(circ * (1 - count / 4))}`;
+    }
+    if (count >= 4) {
+      stageQuestPill?.classList.add('is-shipped');
+      pmCoreHub?.classList.add('is-shipped');
+      if (stageQuestLabel) stageQuestLabel.textContent = '★ 4 / 4 · FULL 0→1 LOOP EXPLORED!';
+      if (hubMainTxt) hubMainTxt.textContent = '✓ 4/4';
+      if (hubSubTxt) hubSubTxt.textContent = 'SHIPPED!';
+      if (!loopCelebrated) {
+        loopCelebrated = true;
+        spawnStageBurst();
+        playChime();
+        showToast('★ Full 0→1 PM Loop Explored — Ready to Ship!');
+      }
+    } else {
+      if (stageQuestLabel) stageQuestLabel.textContent = `0→1 PM LOOP · ${count} / 4 EXPLORED`;
+      if (hubSubTxt) hubSubTxt.textContent = `${count} / 4 LOOP`;
+    }
+  }
 
   function runSpotAction(type, target, tab) {
     if (type === 'drawer') openProjectDrawer(target, tab || 'overview');
@@ -229,15 +351,35 @@
     const nextIdx = pmOrder.indexOf(key);
     const dir = dirOverride || (nextIdx < prevIdx ? 'left' : 'right');
     activePmKey = key;
-    pmNodeBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.pmNode === key));
+    activeSpotLens = 'shipped';
+    visitedStages.add(key);
+
+    pmNodeBtns.forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.pmNode === key);
+      if (visitedStages.has(b.dataset.pmNode)) b.classList.add('is-visited');
+    });
 
     pmSpotlight.dataset.tone = key;
 
     pmSpotlight.innerHTML = `
       <div>
-        <div class="pm-spot-tag">${data.tag}</div>
+        <div class="pm-spot-head">
+          <div class="pm-spot-tag">${data.tag}</div>
+          <div class="spot-lens-toggle" role="tablist" aria-label="Spotlight lens">
+            <button type="button" class="spot-lens-btn is-active" data-spot-lens="shipped">What Shipped</button>
+            <button type="button" class="spot-lens-btn" data-spot-lens="risk">The Risk</button>
+          </div>
+        </div>
         <h3 class="pm-spot-title">${data.title}</h3>
-        <p class="pm-spot-desc">${data.desc}</p>
+        <p class="pm-spot-desc" id="pm-spot-desc">${data.desc}</p>
+        <div class="pm-spot-bars">
+          ${data.signals.map((s) => `
+            <div class="spot-bar-item">
+              <div class="spot-bar-top"><span>${s.name}</span><span>${s.pct}%</span></div>
+              <div class="spot-bar-track"><div class="spot-bar-fill" data-fill-pct="${s.pct}"></div></div>
+            </div>
+          `).join('')}
+        </div>
         <div class="pm-spot-metrics">
           ${data.kpis.map((k, idx) => `<div class="pm-spot-kpi ${idx === 0 ? 'spot-kpi-a' : 'spot-kpi-b'}"><strong>${k.val}</strong><span>${k.label}</span></div>`).join('')}
         </div>
@@ -248,8 +390,35 @@
       </div>
     `;
 
-    if (hasRenderedPmOnce) replaySlide(pmSpotlight, dir);
+    // Animate PM Craft Signal bars smoothly on render
+    requestAnimationFrame(() => {
+      pmSpotlight.querySelectorAll('.spot-bar-fill').forEach((bar) => {
+        bar.style.width = `${bar.dataset.fillPct}%`;
+      });
+    });
+
+    // Playable "What Shipped" vs "The Risk" micro-toggle inside Spotlight
+    pmSpotlight.querySelectorAll('[data-spot-lens]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lens = btn.dataset.spotLens;
+        if (lens === activeSpotLens) return;
+        activeSpotLens = lens;
+        pmSpotlight.querySelectorAll('[data-spot-lens]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        const descEl = document.getElementById('pm-spot-desc');
+        if (descEl) {
+          descEl.textContent = lens === 'risk' ? data.riskDesc : data.desc;
+          replaySlide(descEl, lens === 'risk' ? 'right' : 'left');
+        }
+        playTone(lens === 'risk' ? 420 : 560, 0.055);
+      });
+    });
+
+    if (hasRenderedPmOnce) {
+      replaySlide(pmSpotlight, dir);
+      playTone(460 + nextIdx * 55, 0.06);
+    }
     hasRenderedPmOnce = true;
+    updateLoopQuestProgress();
 
     document.getElementById('spot-primary')?.addEventListener('click', () =>
       runSpotAction(data.primaryType, data.primaryTarget, data.primaryTab)
@@ -259,12 +428,47 @@
     );
   }
 
-  pmNodeBtns.forEach((b) => b.addEventListener('click', () => renderPmSpotlight(b.dataset.pmNode)));
+  function stopAutoTour() {
+    if (!autoTourTimer) return;
+    clearInterval(autoTourTimer);
+    autoTourTimer = null;
+    autoTourBtn?.classList.remove('is-on');
+    autoTourBtn?.setAttribute('aria-pressed', 'false');
+    if (autoTourBtn) autoTourBtn.textContent = '▶ Auto-Tour';
+  }
+
+  autoTourBtn?.addEventListener('click', () => {
+    if (autoTourTimer) {
+      stopAutoTour();
+      return;
+    }
+    autoTourBtn.classList.add('is-on');
+    autoTourBtn.setAttribute('aria-pressed', 'true');
+    autoTourBtn.textContent = '❚❚ Pause Tour';
+    const stepNext = () => {
+      const idx = pmOrder.indexOf(activePmKey);
+      renderPmSpotlight(pmOrder[(idx + 1) % pmOrder.length], 'right');
+    };
+    stepNext();
+    autoTourTimer = setInterval(stepNext, 3000);
+  });
+
+  sfxBtn?.addEventListener('click', () => {
+    sfxEnabled = !sfxEnabled;
+    sfxBtn.classList.toggle('is-on', sfxEnabled);
+    sfxBtn.setAttribute('aria-pressed', String(sfxEnabled));
+    sfxBtn.textContent = sfxEnabled ? '🔊 Sound: ON' : '🔇 Sound';
+    if (sfxEnabled) playTone(620, 0.08, 'triangle');
+  });
+
+  pmNodeBtns.forEach((b) => b.addEventListener('click', () => { stopAutoTour(); renderPmSpotlight(b.dataset.pmNode); }));
   document.getElementById('pm-prev-node')?.addEventListener('click', () => {
+    stopAutoTour();
     const idx = pmOrder.indexOf(activePmKey);
     renderPmSpotlight(pmOrder[(idx - 1 + pmOrder.length) % pmOrder.length], 'left');
   });
   document.getElementById('pm-next-node')?.addEventListener('click', () => {
+    stopAutoTour();
     const idx = pmOrder.indexOf(activePmKey);
     renderPmSpotlight(pmOrder[(idx + 1) % pmOrder.length], 'right');
   });
@@ -1418,7 +1622,70 @@
     const catchReset = document.getElementById('catch-reset');
     const rainPills = [...document.querySelectorAll('.rain-pill')];
     const burstColors = ['#B8425E', '#3A6D67', '#D99B66', '#F7BFC9', '#7A3B74', '#9ED9CE'];
+    const rainToneClasses = ['rp-blush', 'rp-mint', 'rp-cream', 'rp-lilac'];
+    const pmSkillDeck = [
+      { skill: '0→1 Launch', quip: 'Inception to ~₹6 Cr/mo ✓' },
+      { skill: 'Funnel Math', quip: 'Fix leaks before buying leads ✓' },
+      { skill: 'HITL AI', quip: 'Manual edits always outrank AI ✓' },
+      { skill: 'Guardrails', quip: 'Kill-switches before code ✓' },
+      { skill: 'Prompt Evals', quip: 'Benchmarks over vibes ✓' },
+      { skill: 'RAG Citations', quip: '20/20 grounded evidence checks ✓' },
+      { skill: 'Cohort Lift', quip: '+4.6 pp on flat lead volume ✓' },
+      { skill: 'PRDs', quip: 'Sharp specs, zero fluff ✓' },
+      { skill: 'User Flows', quip: 'Every screen earns its keep ✓' },
+      { skill: 'Discovery', quip: 'Listen first, ship second ✓' },
+      { skill: 'SQL', quip: 'Query first, debate second ✓' },
+      { skill: 'Kill-Switch', quip: 'Auto-freeze if accuracy dips ✓' },
+      { skill: 'Confidence Gates', quip: '≥0.85 verbatim quote lock ✓' },
+      { skill: 'Prototyping', quip: 'Clickable proof over slideware ✓' },
+      { skill: 'Trust UX', quip: 'Zero logins, zero OTPs ✓' },
+      { skill: 'A/B Pilots', quip: 'Validate on prime cohorts first ✓' },
+      { skill: 'Retention Loops', quip: 'Earned habits beat coupons ✓' },
+      { skill: 'Edge-Case QA', quip: 'Tested on real messy PDFs ✓' },
+      { skill: 'Backlog Cuts', quip: 'Saying no ships faster ✓' },
+      { skill: 'North Star', quip: 'Realised profit over vanity GMV ✓' },
+      { skill: 'Unit Economics', quip: '30-day return-adjusted margin ✓' },
+      { skill: 'Friction Audit', quip: 'Cut dead fields, lift activation ✓' },
+      { skill: 'Activation', quip: 'Seconds to first real insight ✓' },
+      { skill: 'Onboarding', quip: 'Drop a PDF, skip the survey ✓' },
+      { skill: 'Lending Funnels', quip: 'Leads → Disbursal cohort rigor ✓' },
+      { skill: 'Credit Flows', quip: 'Aligned with NBFC credit rules ✓' },
+      { skill: 'Voice IVR', quip: '2.1× post-rollout growth ✓' },
+      { skill: 'Fallback UX', quip: 'Backup supply before failure ✓' },
+      { skill: 'Context Windows', quip: 'Right chunks, zero noise ✓' },
+      { skill: 'Hallucination QA', quip: 'Never guess with user money ✓' },
+      { skill: 'Human Override', quip: 'Review Queue for low confidence ✓' },
+      { skill: 'Model Evals', quip: '86.7% recall@5 offline tested ✓' },
+      { skill: 'Zero-to-One', quip: 'From blank doc to live users ✓' },
+      { skill: 'Churn Diagnostics', quip: 'Root causes, not band-aids ✓' },
+      { skill: 'PMF Signals', quip: 'Organic pull over paid push ✓' },
+      { skill: 'Sprint Scope', quip: 'Ship weekly, learn daily ✓' }
+    ];
+    let deckCursor = 12;
     const caughtSkills = new Set();
+
+    // Rotate in fresh non-repeating PM & AI terms every time a drifting word loops back to the top!
+    rainPills.forEach((pill, pIdx) => {
+      pill.addEventListener('animationiteration', () => {
+        if (pill.classList.contains('is-caught')) return;
+        const activeOnScreen = new Set(rainPills.map((p) => p.dataset.skill));
+        let item = pmSkillDeck[deckCursor % pmSkillDeck.length];
+        for (let tries = 0; tries < pmSkillDeck.length; tries++) {
+          const cand = pmSkillDeck[(deckCursor + tries) % pmSkillDeck.length];
+          if (!activeOnScreen.has(cand.skill)) {
+            item = cand;
+            deckCursor = (deckCursor + tries + 1) % pmSkillDeck.length;
+            break;
+          }
+        }
+        pill.dataset.skill = item.skill;
+        pill.dataset.quip = item.quip;
+        pill.dataset.origLabel = item.skill;
+        pill.textContent = item.skill;
+        rainToneClasses.forEach((c) => pill.classList.remove(c));
+        pill.classList.add(rainToneClasses[(deckCursor + pIdx) % rainToneClasses.length]);
+      });
+    });
 
     function spawnBurst(x, y, count = 10) {
       if (!burstLayer) return;
@@ -1471,6 +1738,7 @@
         const cx = pr.left - hr.left + pr.width / 2;
         const cy = pr.top - hr.top + pr.height / 2;
         spawnBurst(cx, cy, 10);
+        playTone(580 + caughtSkills.size * 65, 0.075, 'triangle');
 
         const skill = pill.dataset.skill || pill.textContent.trim();
         const quip = pill.dataset.quip || 'Shipped ✓';
