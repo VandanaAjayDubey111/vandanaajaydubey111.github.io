@@ -117,34 +117,63 @@
     cIdx = twRoles[rIdx].length;
     deleting = true;
     if (twEl) twEl.textContent = twRoles[rIdx];
-    playTone(540, 0.06);
+    playTone(540, 0.14, 'triangle', 0.2);
     if (!prefersReduced) twTimer = setTimeout(tickTw, 2400);
   });
 
-  // Subtle Optional Web Audio API Tactile Synth (Muted OFF by default!)
+  // Warm Tactile Web Audio API Synth (Muted OFF by default — awaits AudioContext.resume() cleanly!)
   let sfxEnabled = false;
   let audioCtx = null;
-  function playTone(freq = 520, dur = 0.07, type = 'sine') {
+
+  function ensureAudioCtx() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    return audioCtx;
+  }
+
+  function scheduleNote(ctx, freq, dur, type, vol, delaySec = 0) {
+    const now = ctx.currentTime + delaySec;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.015, now + 0.02);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  function playTone(freq = 540, dur = 0.14, type = 'triangle', vol = 0.2) {
     if (!sfxEnabled) return;
     try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.045, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur);
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(() => scheduleNote(ctx, freq, dur, type, vol, 0)).catch(() => {});
+      } else {
+        scheduleNote(ctx, freq, dur, type, vol, 0);
+      }
     } catch (_) {}
   }
+
   function playChime() {
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.14, 'triangle'), i * 85));
+    if (!sfxEnabled) return;
+    try {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const run = () => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
+          scheduleNote(ctx, f, 0.24, 'triangle', 0.22, i * 0.08)
+        );
+      };
+      if (ctx.state === 'suspended') ctx.resume().then(run).catch(() => {});
+      else run();
+    } catch (_) {}
   }
 
   const scrubEl = document.getElementById('scrub-words');
@@ -409,13 +438,13 @@
           descEl.textContent = lens === 'risk' ? data.riskDesc : data.desc;
           replaySlide(descEl, lens === 'risk' ? 'right' : 'left');
         }
-        playTone(lens === 'risk' ? 420 : 560, 0.055);
+        playTone(lens === 'risk' ? 420 : 580, 0.13, 'triangle', 0.19);
       });
     });
 
     if (hasRenderedPmOnce) {
       replaySlide(pmSpotlight, dir);
-      playTone(460 + nextIdx * 55, 0.06);
+      playTone(460 + nextIdx * 65, 0.15, 'triangle', 0.2);
     }
     hasRenderedPmOnce = true;
     updateLoopQuestProgress();
@@ -458,7 +487,18 @@
     sfxBtn.classList.toggle('is-on', sfxEnabled);
     sfxBtn.setAttribute('aria-pressed', String(sfxEnabled));
     sfxBtn.textContent = sfxEnabled ? '🔊 Sound: ON' : '🔇 Sound';
-    if (sfxEnabled) playTone(620, 0.08, 'triangle');
+    if (sfxEnabled) {
+      const ctx = ensureAudioCtx();
+      if (ctx) {
+        const chime = () => {
+          scheduleNote(ctx, 523.25, 0.16, 'triangle', 0.22, 0);
+          scheduleNote(ctx, 783.99, 0.22, 'triangle', 0.22, 0.09);
+        };
+        if (ctx.state === 'suspended') ctx.resume().then(chime).catch(() => {});
+        else chime();
+      }
+      showToast('🔊 Tactile UI Sound ON — click stages & falling PM words!');
+    }
   });
 
   pmNodeBtns.forEach((b) => b.addEventListener('click', () => { stopAutoTour(); renderPmSpotlight(b.dataset.pmNode); }));
@@ -991,7 +1031,10 @@
     );
   }
 
-  tradeoffTabs.forEach((b) => b.addEventListener('click', () => renderTradeoff(Number(b.dataset.tradeoff))));
+  tradeoffTabs.forEach((b) => b.addEventListener('click', () => {
+    playTone(480 + Number(b.dataset.tradeoff) * 70, 0.14, 'triangle', 0.18);
+    renderTradeoff(Number(b.dataset.tradeoff));
+  }));
   renderTradeoff(0);
 
   /* ---------- 10. Directional Origin Journey Explorer (Step 01 -> 02 -> 03) ---------- */
@@ -1068,7 +1111,10 @@
     });
   }
 
-  journeyBtns.forEach((b) => b.addEventListener('click', () => renderJourney(Number(b.dataset.journey))));
+  journeyBtns.forEach((b) => b.addEventListener('click', () => {
+    playTone(500 + Number(b.dataset.journey) * 80, 0.14, 'triangle', 0.18);
+    renderJourney(Number(b.dataset.journey));
+  }));
   renderJourney(0);
 
   /* ---------- 11. TVS Credit Clickable Highlight Filter Tabs ---------- */
@@ -1718,6 +1764,7 @@
         if (catchStatus) catchStatus.textContent = '✦ 5/5 · 0→1 PM SPRINT SHIPPED!';
         if (catchReset) catchReset.hidden = false;
         triggerMastheadWave();
+        playChime();
         if (heroMasthead) {
           const r = heroMasthead.getBoundingClientRect();
           spawnBurst(r.width * 0.25, r.height * 0.4, 14);
@@ -1738,7 +1785,7 @@
         const cx = pr.left - hr.left + pr.width / 2;
         const cy = pr.top - hr.top + pr.height / 2;
         spawnBurst(cx, cy, 10);
-        playTone(580 + caughtSkills.size * 65, 0.075, 'triangle');
+        playTone(580 + caughtSkills.size * 70, 0.16, 'triangle', 0.22);
 
         const skill = pill.dataset.skill || pill.textContent.trim();
         const quip = pill.dataset.quip || 'Shipped ✓';
