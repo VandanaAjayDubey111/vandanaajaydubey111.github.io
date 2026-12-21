@@ -174,7 +174,7 @@ kbd {
 .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 74px; }
 .wordmark { display: inline-flex; align-items: baseline; gap: 10px; }
 .wordmark-main { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.14em; color: var(--ink-dark); }
-.wordmark-sub { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; color: var(--muted-dark); }
+.wordmark-sub { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; color: var(--cobalt); }
 .nav-pills { display: flex; align-items: center; gap: 9px; }
 
 .depth-pill { display: inline-flex; padding: 3px; border-radius: var(--radius-pill); background: var(--card-light); border: 1px solid var(--border-light); }
@@ -476,23 +476,38 @@ html[data-view-depth="brief"] .full-only { display: none !important; }
 
 .pm-node:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(25, 19, 24, 0.24); }
 .pm-node.is-active {
-  background: linear-gradient(145deg, #2B1D19, #1F1412);
-  border-color: #FBD0D9;
-  color: #FFFFFF;
-  box-shadow: 0 0 0 2px rgba(251, 208, 217, 0.55), 0 16px 34px rgba(0, 0, 0, 0.3);
+  transform: translateY(-4px) scale(1.02);
+  border-width: 2px;
+  box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px rgba(251, 208, 217, 0.55), 0 18px 34px rgba(25, 19, 24, 0.24);
 }
+.node-tl.is-active { background: #FDE1E8; border-color: #B8425E; }
+.node-tr.is-active { background: #D4F0E8; border-color: #265D56; }
+.node-br.is-active { background: #FAE7D0; border-color: #8A5122; }
+.node-bl.is-active { background: #EDDCEE; border-color: #7A3B74; }
+
+.pm-node.is-active::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--wine);
+  box-shadow: 0 0 0 3px rgba(184, 66, 94, 0.22);
+}
+.node-tr.is-active::after { background: #265D56; box-shadow: 0 0 0 3px rgba(38, 93, 86, 0.22); }
+.node-br.is-active::after { background: #8A5122; box-shadow: 0 0 0 3px rgba(138, 81, 34, 0.22); }
+.node-bl.is-active::after { background: #7A3B74; box-shadow: 0 0 0 3px rgba(122, 59, 116, 0.22); }
 
 .node-step { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; margin-bottom: 3px; }
 .node-tl .node-step { color: #B8425E; }
 .node-tr .node-step { color: #265D56; }
 .node-br .node-step { color: #8A5122; }
 .node-bl .node-step { color: #7A3B74; }
-.pm-node.is-active .node-step { color: #FBD0D9; }
 
 .pm-node strong { display: block; font-size: 0.96rem; font-weight: 800; line-height: 1.24; color: #2B1D19; }
 .pm-node em { display: block; font-style: normal; font-size: 0.78rem; font-weight: 500; color: #4B3E3A; margin-top: 2px; }
-.pm-node.is-active strong { color: #FFFFFF; }
-.pm-node.is-active em { color: #E8DCD7; }
 
 .pm-spotlight {
   padding: 24px 26px; border-radius: var(--radius-xl);
@@ -1248,10 +1263,13 @@ html[data-view-depth="brief"] .full-only { display: none !important; }
 .step-wine   { background: #FCE9EE; border-color: #E8B5C3; border-top: 4px solid var(--wine); }
 
 .journey-step.is-active {
-  background: #2B1D19;
   border-color: var(--wine);
-  box-shadow: var(--shadow-stage);
+  box-shadow: 0 0 0 3px rgba(184, 66, 94, 0.22), 0 16px 34px rgba(43, 29, 25, 0.12);
+  transform: translateY(-3px);
 }
+.step-sand.is-active   { background: #FAE5CA; border-color: #8A5122; }
+.step-cobalt.is-active { background: #D2EFE7; border-color: #265D56; }
+.step-wine.is-active   { background: #FCDDE6; border-color: #B8425E; }
 
 .step-badge {
   display: inline-block;
@@ -1263,11 +1281,11 @@ html[data-view-depth="brief"] .full-only { display: none !important; }
   margin-bottom: 5px;
 }
 
-.journey-step.is-active .step-badge { color: var(--sand); }
+.step-sand .step-badge   { color: #8A5122; }
+.step-cobalt .step-badge { color: #265D56; }
+.step-wine .step-badge   { color: #B8425E; }
 .journey-step strong { display: block; font-size: 1.2rem; color: var(--ink-dark); margin-bottom: 3px; }
-.journey-step.is-active strong { color: #FFFFFF; }
 .journey-step small { display: block; font-size: 0.8rem; color: var(--body-dark); line-height: 1.4; }
-.journey-step.is-active small { color: var(--body-light); }
 
 /* Animated Directional Arrow Connector */
 .journey-arrow {
