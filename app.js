@@ -14,16 +14,28 @@
   const preBar = document.getElementById('preloader-bar');
 
   function triggerHeroEntrance() {
-    document.documentElement.classList.add('hero-ready');
+    document.documentElement.classList.add('hero-ready', 'hero-intro-playing');
+    setTimeout(() => {
+      document.documentElement.classList.remove('hero-intro-playing');
+    }, 1250);
+  }
+
+  function triggerMastheadWave() {
+    const mh = document.getElementById('hero-masthead');
+    if (!mh || prefersReduced) return;
+    mh.classList.remove('is-waving');
+    void mh.offsetWidth;
+    mh.classList.add('is-waving');
+    setTimeout(() => mh.classList.remove('is-waving'), 1200);
   }
 
   if (preloader) {
     if (prefersReduced) {
       preloader.classList.add('is-done');
-      triggerHeroEntrance();
+      document.documentElement.classList.add('hero-ready');
     } else {
       const start = performance.now();
-      const duration = 460;
+      const duration = 420;
       function tickPre(now) {
         const t = Math.min(1, (now - start) / duration);
         const eased = 1 - Math.pow(1 - t, 3);
@@ -34,8 +46,8 @@
         else {
           setTimeout(() => {
             preloader.classList.add('is-done');
-            setTimeout(triggerHeroEntrance, 120);
-          }, 60);
+            setTimeout(triggerHeroEntrance, 340);
+          }, 50);
         }
       }
       requestAnimationFrame(tickPre);
@@ -192,11 +204,21 @@
 
   function replaySlide(el, dir = 'right') {
     if (!el || prefersReduced) return;
+    if (el._slideCleanup) {
+      el.removeEventListener('animationend', el._slideCleanup);
+      el._slideCleanup = null;
+    }
     el.classList.remove('slide-from-right', 'slide-from-left');
     void el.offsetWidth;
     const cls = dir === 'left' ? 'slide-from-left' : 'slide-from-right';
     el.classList.add(cls);
-    el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+    const onEnd = (e) => {
+      if (e.target !== el) return;
+      el.classList.remove(cls);
+      el._slideCleanup = null;
+    };
+    el._slideCleanup = onEnd;
+    el.addEventListener('animationend', onEnd, { once: true });
   }
 
   let hasRenderedPmOnce = false;
@@ -1387,7 +1409,29 @@
       document.querySelectorAll('[data-count-to]').forEach(animateCount);
     }, 620);
 
-    // E. Tactile Cursor Spotlight on Dark Studio Panels & Scroll Choreography
+    // E. Tactile Cursor Spotlight + Quirky 3D Parallax on Hero Masthead & Studios
+    const heroMasthead = document.getElementById('hero-masthead');
+    if (heroMasthead) {
+      heroMasthead.addEventListener('pointermove', (e) => {
+        const rect = heroMasthead.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        heroMasthead.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(0)}px`);
+        heroMasthead.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(0)}px`);
+        heroMasthead.style.setProperty('--hx', `${(nx * 18).toFixed(1)}px`);
+        heroMasthead.style.setProperty('--hy', `${(ny * 12).toFixed(1)}px`);
+        heroMasthead.style.transform = `perspective(1100px) rotateX(${(-ny * 4.5).toFixed(2)}deg) rotateY(${(nx * 5.5).toFixed(2)}deg)`;
+      });
+      heroMasthead.addEventListener('pointerleave', () => {
+        heroMasthead.style.transform = '';
+        heroMasthead.style.setProperty('--hx', '0px');
+        heroMasthead.style.setProperty('--hy', '0px');
+      });
+      heroMasthead.addEventListener('click', (e) => {
+        if (!e.target.closest('a, button')) triggerMastheadWave();
+      });
+    }
+
     document.querySelectorAll('.pm-stage, .dark-studio-panel, .closing-stage').forEach((panel) => {
       panel.addEventListener('pointermove', (e) => {
         const rect = panel.getBoundingClientRect();
@@ -1396,25 +1440,25 @@
       }, { passive: true });
     });
 
-    // F. Directional Left / Right / Zoom Scroll Choreography (Unmistakable Visible Entrances!)
+    // F. Bidirectional Left / Right / Zoom Scroll Choreography (Replays Going Down AND Scrolling Back Up!)
     const directionalSpecs = [
       ['.approach-grid > div:first-child', 'fx-from-left', 0],
-      ['.approach-grid > div:last-child', 'fx-from-right', 110],
+      ['.approach-grid > div:last-child', 'fx-from-right', 100],
       ['.ank-header > div:first-child', 'fx-from-left', 0],
       ['.ank-right-controls', 'fx-from-right', 90],
       ['.ank-explorer', 'fx-from-bottom', 60],
       ['#lusion-grid .case-showcase:nth-child(1)', 'fx-from-left', 0],
-      ['#lusion-grid .case-showcase:nth-child(2)', 'fx-from-right', 100],
+      ['#lusion-grid .case-showcase:nth-child(2)', 'fx-from-right', 90],
       ['#lusion-grid .case-showcase:nth-child(3)', 'fx-from-left', 0],
-      ['#lusion-grid .case-showcase:nth-child(4)', 'fx-from-right', 100],
+      ['#lusion-grid .case-showcase:nth-child(4)', 'fx-from-right', 90],
       ['#lusion-grid .case-showcase:nth-child(5)', 'fx-from-bottom', 40],
       ['.dark-studio-panel', 'fx-from-bottom', 0],
       ['.journey-step[data-journey="0"]', 'fx-from-left', 0],
-      ['.journey-step[data-journey="1"]', 'fx-from-bottom', 120],
-      ['.journey-step[data-journey="2"]', 'fx-from-right', 220],
-      ['.origin-card', 'fx-from-right', 80],
+      ['.journey-step[data-journey="1"]', 'fx-from-bottom', 100],
+      ['.journey-step[data-journey="2"]', 'fx-from-right', 190],
+      ['.origin-card', 'fx-from-right', 70],
       ['.exp-card-rich', 'fx-from-left', 0],
-      ['.cred-card-rich', 'fx-from-right', 120],
+      ['.cred-card-rich', 'fx-from-right', 110],
       ['.closing-stage', 'fx-zoom-in', 0]
     ];
 
@@ -1433,13 +1477,38 @@
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
               entry.target.classList.add('is-in');
-              revObs.unobserve(entry.target);
+            } else {
+              const r = entry.boundingClientRect;
+              const vh = window.innerHeight || 900;
+              // Reset cleanly ONLY once completely offscreen so it replays smoothly going down OR back up!
+              if (r.top >= vh * 0.96 || r.bottom <= 16) {
+                entry.target.classList.remove('is-in');
+              }
             }
           });
         },
-        { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+        { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
       );
       revealTargets.forEach((el) => revObs.observe(el));
+
+      // Re-trigger quirky Hero Masthead wave & PM stage cards whenever the user scrolls back up to the top!
+      let mastheadLeftOnce = false;
+      if (heroMasthead) {
+        const mhObs = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting && entry.boundingClientRect.bottom <= 0) {
+                mastheadLeftOnce = true;
+              } else if (entry.isIntersecting && mastheadLeftOnce) {
+                mastheadLeftOnce = false;
+                triggerMastheadWave();
+              }
+            });
+          },
+          { threshold: 0.25 }
+        );
+        mhObs.observe(heroMasthead);
+      }
     } else {
       revealTargets.forEach((el) => el.classList.add('is-in'));
     }
