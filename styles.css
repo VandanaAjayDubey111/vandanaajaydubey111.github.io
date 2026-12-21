@@ -87,6 +87,7 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
+main { overflow-x: clip; }
 
 body.no-scroll { overflow: hidden; }
 a { color: inherit; text-decoration: none; }
@@ -327,6 +328,8 @@ html[data-view-depth="brief"] .full-only { display: none !important; }
 .hero { padding-top: 16px; padding-bottom: 18px; }
 
 .hero-masthead {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -337,6 +340,21 @@ html[data-view-depth="brief"] .full-only { display: none !important; }
   background: linear-gradient(105deg, #DCF1EC 0%, #DCF1EC 58%, #FAE2E7 58%, #FAE2E7 100%);
   border: 1px solid rgba(43, 29, 25, 0.12);
   box-shadow: var(--shadow-card);
+}
+.hero-masthead::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.52) 50%, transparent 80%);
+  transform: translateX(-130%);
+}
+.hero-ready .hero-masthead::after {
+  animation: silkSheen 1.15s var(--ease) 0.18s 1 both;
+}
+@keyframes silkSheen {
+  from { transform: translateX(-130%); }
+  to { transform: translateX(130%); }
 }
 
 .hero-masthead-copy {
@@ -1618,16 +1636,127 @@ html[data-view-depth="brief"] .full-only { display: none !important; }
 
 .fx-reveal {
   opacity: 1;
-  transform: translateY(0);
-  transition: opacity 520ms var(--ease), transform 520ms var(--ease);
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 720ms var(--ease) var(--reveal-delay, 0ms),
+    transform 760ms var(--ease) var(--reveal-delay, 0ms);
+  will-change: transform, opacity;
 }
 .js-motion .fx-reveal:not(.is-in) {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translate3d(0, 44px, 0) scale(0.97);
+}
+.js-motion .fx-reveal.fx-from-left:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(-78px, 12px, 0) scale(0.97);
+}
+.js-motion .fx-reveal.fx-from-right:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(78px, 12px, 0) scale(0.97);
+}
+.js-motion .fx-reveal.fx-from-bottom:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(0, 56px, 0) scale(0.96);
+}
+.js-motion .fx-reveal.fx-zoom-in:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(0, 42px, 0) scale(0.93);
 }
 .is-fading { opacity: 0.15 !important; }
 
-@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+/* First-Impression Hero Entrance Choreography (backwards-only so hover & active stay 100% live!) */
+.js-motion:not(.hero-ready) .hero-name .ch {
+  opacity: 0;
+  transform: translateY(34px) rotate(3deg);
+}
+.js-motion.hero-ready .hero-name .ch {
+  animation: letterRise 560ms var(--ease) var(--ch-delay, 0ms) backwards;
+}
+.js-motion:not(.hero-ready) .hero-subline,
+.js-motion:not(.hero-ready) .hero-typewriter {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.js-motion.hero-ready .hero-subline { animation: heroRise 600ms var(--ease) 240ms backwards; }
+.js-motion.hero-ready .hero-typewriter { animation: heroRise 600ms var(--ease) 340ms backwards; }
+
+.js-motion:not(.hero-ready) .node-tl,
+.js-motion:not(.hero-ready) .node-bl { opacity: 0; transform: translateX(-68px) scale(0.96); }
+.js-motion:not(.hero-ready) .node-tr,
+.js-motion:not(.hero-ready) .node-br { opacity: 0; transform: translateX(68px) scale(0.96); }
+.js-motion:not(.hero-ready) .pm-spotlight { opacity: 0; transform: translateX(74px) scale(0.97); }
+.js-motion:not(.hero-ready) .stage-kpi { opacity: 0; transform: translateY(32px) scale(0.94); }
+
+.js-motion.hero-ready .node-tl { animation: slideInLeftCard 640ms var(--ease) 100ms backwards; }
+.js-motion.hero-ready .node-tr { animation: slideInRightCard 640ms var(--ease) 180ms backwards; }
+.js-motion.hero-ready .node-br { animation: slideInRightCard 640ms var(--ease) 260ms backwards; }
+.js-motion.hero-ready .node-bl { animation: slideInLeftCard 640ms var(--ease) 340ms backwards; }
+.js-motion.hero-ready .pm-spotlight { animation: slideInRightCard 700ms var(--ease) 220ms backwards; }
+.js-motion.hero-ready .stage-kpi:nth-child(1) { animation: kpiPopUp 560ms var(--ease) 280ms backwards; }
+.js-motion.hero-ready .stage-kpi:nth-child(2) { animation: kpiPopUp 560ms var(--ease) 370ms backwards; }
+.js-motion.hero-ready .stage-kpi:nth-child(3) { animation: kpiPopUp 560ms var(--ease) 460ms backwards; }
+.js-motion.hero-ready .stage-kpi:nth-child(4) { animation: kpiPopUp 560ms var(--ease) 550ms backwards; }
+
+/* Directional Tab & Panel Slide Transitions (Left <-> Right, backwards-only so hover stays 100% live!) */
+.slide-from-right { animation: slideFromRight 460ms var(--ease) backwards !important; }
+.slide-from-left  { animation: slideFromLeft 460ms var(--ease) backwards !important; }
+
+.cols-slide-right .tradeoff-box {
+  animation: slideFromRight 500ms var(--ease) var(--stagger, 0ms) backwards;
+}
+.cols-slide-left .tradeoff-box {
+  animation: slideFromLeft 500ms var(--ease) var(--stagger, 0ms) backwards;
+}
+
+/* Editorial Shimmer on Closing LET'S TALK when revealed */
+.closing-stage.is-in::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(112deg, transparent 22%, rgba(255, 255, 255, 0.55) 50%, transparent 78%);
+  animation: silkSheen 1.25s var(--ease) 0.25s 1 both;
+}
+
+/* Soft breathing glow on the active PM Loop dot */
+.pm-node.is-active::after {
+  animation: activeDotPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes letterRise {
+  from { opacity: 0; transform: translateY(34px) rotate(3deg); }
+  to   { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+@keyframes heroRise {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideInLeftCard {
+  from { opacity: 0; transform: translateX(-64px) scale(0.96); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes slideInRightCard {
+  from { opacity: 0; transform: translateX(68px) scale(0.96); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes kpiPopUp {
+  from { opacity: 0; transform: translateY(28px) scale(0.94); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes slideFromRight {
+  from { opacity: 0; transform: translateX(62px) scale(0.98); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes slideFromLeft {
+  from { opacity: 0; transform: translateX(-62px) scale(0.98); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes activeDotPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.28); opacity: 0.78; }
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1020px) {

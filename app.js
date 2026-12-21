@@ -8,17 +8,22 @@
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!prefersReduced) document.documentElement.classList.add('js-motion');
 
-  /* ---------- 1. Fast Numeric Preloader (000 -> 100) ---------- */
+  /* ---------- 1. Fast Numeric Preloader (000 -> 100) + Hero Opening Choreography ---------- */
   const preloader = document.getElementById('preloader');
   const preCount = document.getElementById('preloader-count');
   const preBar = document.getElementById('preloader-bar');
 
+  function triggerHeroEntrance() {
+    document.documentElement.classList.add('hero-ready');
+  }
+
   if (preloader) {
     if (prefersReduced) {
       preloader.classList.add('is-done');
+      triggerHeroEntrance();
     } else {
       const start = performance.now();
-      const duration = 520;
+      const duration = 460;
       function tickPre(now) {
         const t = Math.min(1, (now - start) / duration);
         const eased = 1 - Math.pow(1 - t, 3);
@@ -26,17 +31,29 @@
         if (preCount) preCount.textContent = String(val).padStart(3, '0');
         if (preBar) preBar.style.width = `${val}%`;
         if (t < 1) requestAnimationFrame(tickPre);
-        else setTimeout(() => preloader.classList.add('is-done'), 80);
+        else {
+          setTimeout(() => {
+            preloader.classList.add('is-done');
+            setTimeout(triggerHeroEntrance, 120);
+          }, 60);
+        }
       }
       requestAnimationFrame(tickPre);
     }
+  } else {
+    triggerHeroEntrance();
   }
 
   /* ---------- 1B. Split-Letter Hero Name, Blush Typewriter & Scroll-Scrubbed Approach ---------- */
+  let globalCharIdx = 0;
   document.querySelectorAll('[data-split-chars]').forEach((row) => {
     const word = row.dataset.splitChars || row.textContent.trim();
     row.innerHTML = [...word]
-      .map((ch) => (ch === ' ' ? '<span class="ch-space" aria-hidden="true"></span>' : `<span class="ch">${ch}</span>`))
+      .map((ch) => {
+        if (ch === ' ') return '<span class="ch-space" aria-hidden="true"></span>';
+        const d = (globalCharIdx++ * 26);
+        return `<span class="ch" style="--ch-delay:${d}ms">${ch}</span>`;
+      })
       .join('');
   });
 
@@ -173,16 +190,26 @@
     }
   }
 
-  function renderPmSpotlight(key) {
+  function replaySlide(el, dir = 'right') {
+    if (!el || prefersReduced) return;
+    el.classList.remove('slide-from-right', 'slide-from-left');
+    void el.offsetWidth;
+    const cls = dir === 'left' ? 'slide-from-left' : 'slide-from-right';
+    el.classList.add(cls);
+    el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+  }
+
+  let hasRenderedPmOnce = false;
+  function renderPmSpotlight(key, dirOverride) {
     const data = pmNodesData[key];
     if (!data || !pmSpotlight) return;
+    const prevIdx = pmOrder.indexOf(activePmKey);
+    const nextIdx = pmOrder.indexOf(key);
+    const dir = dirOverride || (nextIdx < prevIdx ? 'left' : 'right');
     activePmKey = key;
     pmNodeBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.pmNode === key));
 
     pmSpotlight.dataset.tone = key;
-    pmSpotlight.style.animation = 'none';
-    void pmSpotlight.offsetWidth;
-    pmSpotlight.style.animation = 'fadeUp 260ms var(--ease)';
 
     pmSpotlight.innerHTML = `
       <div>
@@ -199,6 +226,9 @@
       </div>
     `;
 
+    if (hasRenderedPmOnce) replaySlide(pmSpotlight, dir);
+    hasRenderedPmOnce = true;
+
     document.getElementById('spot-primary')?.addEventListener('click', () =>
       runSpotAction(data.primaryType, data.primaryTarget, data.primaryTab)
     );
@@ -210,11 +240,11 @@
   pmNodeBtns.forEach((b) => b.addEventListener('click', () => renderPmSpotlight(b.dataset.pmNode)));
   document.getElementById('pm-prev-node')?.addEventListener('click', () => {
     const idx = pmOrder.indexOf(activePmKey);
-    renderPmSpotlight(pmOrder[(idx - 1 + pmOrder.length) % pmOrder.length]);
+    renderPmSpotlight(pmOrder[(idx - 1 + pmOrder.length) % pmOrder.length], 'left');
   });
   document.getElementById('pm-next-node')?.addEventListener('click', () => {
     const idx = pmOrder.indexOf(activePmKey);
-    renderPmSpotlight(pmOrder[(idx + 1) % pmOrder.length]);
+    renderPmSpotlight(pmOrder[(idx + 1) % pmOrder.length], 'right');
   });
   renderPmSpotlight('tvs');
 
@@ -448,7 +478,11 @@
   });
   ankDemoVideo?.addEventListener('volumechange', syncSoundButton);
 
+  const ankVisualOrder = ['cover', 'video', 'sandbox', 'arch'];
   function switchAnkVisual(key, autoplay = false) {
+    const prevIdx = ankVisualOrder.indexOf(activeAnkVisual);
+    const nextIdx = ankVisualOrder.indexOf(key);
+    const dir = nextIdx < prevIdx ? 'left' : 'right';
     activeAnkVisual = key;
     document.querySelectorAll('[data-ank-visual]').forEach((b) => {
       const on = b.dataset.ankVisual === key;
@@ -461,6 +495,7 @@
     ankSandboxPanel?.classList.toggle('is-active', key === 'sandbox');
 
     if (key === 'video') {
+      replaySlide(ankVideoPanel, dir);
       if (ankDemoVideo) {
         ankDemoVideo.muted = false;
         ankDemoVideo.volume = 1.0;
@@ -478,8 +513,12 @@
     }
 
     if (ankDemoVideo && !ankDemoVideo.paused) ankDemoVideo.pause();
-    if (key === 'sandbox') return;
+    if (key === 'sandbox') {
+      replaySlide(ankSandboxPanel, dir);
+      return;
+    }
 
+    replaySlide(ankImagePanel, dir);
     const item = ankImgs[key] || ankImgs.cover;
     swapImgSmooth(ankReelImg, item.src, item.alt);
 
@@ -575,16 +614,22 @@
   lightboxClose?.addEventListener('click', closeLightbox);
   lightbox?.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
 
-  document.querySelectorAll('[data-ank-tab]').forEach((tab) => {
+  const ankTabBtns = [...document.querySelectorAll('[data-ank-tab]')];
+  let prevAnkTabIdx = 0;
+  ankTabBtns.forEach((tab, idx) => {
     tab.addEventListener('click', () => {
       const target = tab.dataset.ankTab;
-      document.querySelectorAll('[data-ank-tab]').forEach((t) => {
+      const dir = idx < prevAnkTabIdx ? 'left' : 'right';
+      prevAnkTabIdx = idx;
+      ankTabBtns.forEach((t) => {
         const on = t.dataset.ankTab === target;
         t.classList.toggle('is-active', on);
         t.setAttribute('aria-selected', String(on));
       });
       document.querySelectorAll('[data-ank-panel]').forEach((p) => {
-        p.classList.toggle('is-active', p.dataset.ankPanel === target);
+        const on = p.dataset.ankPanel === target;
+        p.classList.toggle('is-active', on);
+        if (on) replaySlide(p, dir);
       });
     });
   });
@@ -601,9 +646,16 @@
         p.classList.toggle('is-active', on);
         p.setAttribute('aria-selected', String(on));
       });
+      let visIdx = 0;
       workCards.forEach((card) => {
         const tags = (card.dataset.tags || '').split(' ');
-        card.classList.toggle('is-hidden', f !== 'all' && !tags.includes(f));
+        const hide = f !== 'all' && !tags.includes(f);
+        card.classList.toggle('is-hidden', hide);
+        if (!hide) {
+          card.classList.add('is-in');
+          replaySlide(card, visIdx % 2 === 0 ? 'left' : 'right');
+          visIdx++;
+        }
       });
     });
   });
@@ -663,10 +715,15 @@
 
   const tradeoffBody = document.getElementById('tradeoff-body');
   const tradeoffTabs = [...document.querySelectorAll('[data-tradeoff]')];
+  let prevTradeoffIdx = 0;
+  let hasRenderedTradeoffOnce = false;
 
   function renderTradeoff(idx) {
     const t = tradeoffs[idx];
     if (!t || !tradeoffBody) return;
+    const dir = idx < prevTradeoffIdx ? 'left' : 'right';
+    prevTradeoffIdx = idx;
+
     tradeoffTabs.forEach((b, i) => {
       const on = i === idx;
       b.classList.toggle('is-active', on);
@@ -680,18 +737,18 @@
     tradeoffBody.innerHTML = `
       <div class="tradeoff-context">${t.context}</div>
       <h3 class="tradeoff-headline">${t.headline}</h3>
-      <div class="tradeoff-cols">
-        <div class="tradeoff-box">
+      <div class="tradeoff-cols ${hasRenderedTradeoffOnce ? (dir === 'left' ? 'cols-slide-left' : 'cols-slide-right') : ''}">
+        <div class="tradeoff-box" style="--stagger:0ms">
           <span class="tradeoff-label">TEMPTING SHORTCUT (REJECTED)</span>
           <strong>${t.shortcutTitle}</strong>
           <p>${t.shortcutDesc}</p>
         </div>
-        <div class="tradeoff-box box-call">
+        <div class="tradeoff-box box-call" style="--stagger:90ms">
           <span class="tradeoff-label">MY PRODUCT CALL</span>
           <strong>${t.callTitle}</strong>
           <p>${t.callDesc}</p>
         </div>
-        <div class="tradeoff-box box-outcome">
+        <div class="tradeoff-box box-outcome" style="--stagger:180ms">
           <span class="tradeoff-label">OUTCOME / ARTIFACT</span>
           <strong>${t.outcomeTitle}</strong>
           <p>${t.outcomeDesc}</p>
@@ -699,6 +756,9 @@
       </div>
       <div class="tradeoff-actions">${ctaHtml}</div>
     `;
+
+    if (hasRenderedTradeoffOnce) replaySlide(tradeoffBody, dir);
+    hasRenderedTradeoffOnce = true;
 
     document.getElementById('tradeoff-cta')?.addEventListener('click', () =>
       openProjectDrawer(t.actionTarget, t.actionTab || 'overview')
@@ -745,10 +805,15 @@
 
   const journeyDetail = document.getElementById('journey-detail');
   const journeyBtns = [...document.querySelectorAll('[data-journey]')];
+  let prevJourneyIdx = 0;
+  let hasRenderedJourneyOnce = false;
 
   function renderJourney(idx) {
     const st = journeyStages[idx];
     if (!st || !journeyDetail) return;
+    const dir = idx < prevJourneyIdx ? 'left' : 'right';
+    prevJourneyIdx = idx;
+
     journeyBtns.forEach((b, i) => {
       const on = i === idx;
       b.classList.toggle('is-active', on);
@@ -766,6 +831,9 @@
       </div>
     `;
 
+    if (hasRenderedJourneyOnce) replaySlide(journeyDetail, dir);
+    hasRenderedJourneyOnce = true;
+
     journeyDetail.querySelectorAll('[data-j-act]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const act = st.actions[Number(btn.dataset.jAct)];
@@ -780,13 +848,18 @@
   /* ---------- 11. TVS Credit Clickable Highlight Filter Tabs ---------- */
   const tvsTabs = [...document.querySelectorAll('[data-tvs-tab]')];
   const tvsItems = [...document.querySelectorAll('#tvs-list li[data-tvs-cat]')];
+  let prevTvsIdx = 0;
 
-  tvsTabs.forEach((tab) => {
+  tvsTabs.forEach((tab, idx) => {
     tab.addEventListener('click', () => {
       const cat = tab.dataset.tvsTab;
+      const dir = idx < prevTvsIdx ? 'left' : 'right';
+      prevTvsIdx = idx;
       tvsTabs.forEach((t) => t.classList.toggle('is-active', t === tab));
       tvsItems.forEach((li) => {
-        li.classList.toggle('is-dim-item', cat !== 'all' && li.dataset.tvsCat !== cat);
+        const hide = cat !== 'all' && li.dataset.tvsCat !== cat;
+        li.classList.toggle('is-dim-item', hide);
+        if (!hide) replaySlide(li, dir);
       });
     });
   });
@@ -1323,8 +1396,37 @@
       }, { passive: true });
     });
 
-    const revealTargets = document.querySelectorAll('.case-showcase, .ank-explorer, .dark-studio-panel, .origin-card, .exp-card-rich, .cred-card-rich, .closing-stage');
-    revealTargets.forEach((el) => el.classList.add('fx-reveal'));
+    // F. Directional Left / Right / Zoom Scroll Choreography (Unmistakable Visible Entrances!)
+    const directionalSpecs = [
+      ['.approach-grid > div:first-child', 'fx-from-left', 0],
+      ['.approach-grid > div:last-child', 'fx-from-right', 110],
+      ['.ank-header > div:first-child', 'fx-from-left', 0],
+      ['.ank-right-controls', 'fx-from-right', 90],
+      ['.ank-explorer', 'fx-from-bottom', 60],
+      ['#lusion-grid .case-showcase:nth-child(1)', 'fx-from-left', 0],
+      ['#lusion-grid .case-showcase:nth-child(2)', 'fx-from-right', 100],
+      ['#lusion-grid .case-showcase:nth-child(3)', 'fx-from-left', 0],
+      ['#lusion-grid .case-showcase:nth-child(4)', 'fx-from-right', 100],
+      ['#lusion-grid .case-showcase:nth-child(5)', 'fx-from-bottom', 40],
+      ['.dark-studio-panel', 'fx-from-bottom', 0],
+      ['.journey-step[data-journey="0"]', 'fx-from-left', 0],
+      ['.journey-step[data-journey="1"]', 'fx-from-bottom', 120],
+      ['.journey-step[data-journey="2"]', 'fx-from-right', 220],
+      ['.origin-card', 'fx-from-right', 80],
+      ['.exp-card-rich', 'fx-from-left', 0],
+      ['.cred-card-rich', 'fx-from-right', 120],
+      ['.closing-stage', 'fx-zoom-in', 0]
+    ];
+
+    const revealTargets = [];
+    directionalSpecs.forEach(([sel, cls, delay]) => {
+      document.querySelectorAll(sel).forEach((el) => {
+        el.classList.add('fx-reveal', cls);
+        if (delay) el.style.setProperty('--reveal-delay', `${delay}ms`);
+        revealTargets.push(el);
+      });
+    });
+
     if ('IntersectionObserver' in window) {
       const revObs = new IntersectionObserver(
         (entries) => {
@@ -1335,7 +1437,7 @@
             }
           });
         },
-        { threshold: 0.04, rootMargin: '0px 0px 80px 0px' }
+        { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
       );
       revealTargets.forEach((el) => revObs.observe(el));
     } else {
@@ -1346,6 +1448,7 @@
       a.addEventListener('click', () => {
         const target = document.querySelector(a.getAttribute('href'));
         target?.querySelectorAll('.fx-reveal').forEach((el) => el.classList.add('is-in'));
+        if (target?.classList.contains('fx-reveal')) target.classList.add('is-in');
       });
     });
   }
