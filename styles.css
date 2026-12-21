@@ -415,13 +415,17 @@ html[data-view-depth="brief"] .full-only { display: none !important; }
   white-space: nowrap;
   cursor: pointer;
   opacity: 0.92;
-  animation: pmRainFall var(--dur, 15s) linear var(--delay, 0s) infinite;
+  --sway: 14px;
+  animation: pmDriftA var(--dur, 15s) ease-in-out var(--delay, 0s) infinite;
   transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), background 180ms ease, color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
 }
-.pm-rain-left .lane-outer  { left: 16px; }
-.pm-rain-left .lane-inner  { right: 8px; }
-.pm-rain-right .lane-inner { left: 8px; }
-.pm-rain-right .lane-outer { right: 16px; }
+.rain-pill.drift-b {
+  animation-name: pmDriftB;
+}
+.pm-rain-left .lane-outer  { left: var(--ox, 12px); }
+.pm-rain-left .lane-inner  { right: var(--ox, 10px); }
+.pm-rain-right .lane-inner { left: var(--ox, 10px); }
+.pm-rain-right .lane-outer { right: var(--ox, 12px); }
 
 .rain-pill::before {
   content: "· ";
@@ -447,9 +451,20 @@ html[data-view-depth="brief"] .full-only { display: none !important; }
 .rp-cream { color: #8A5122; }
 .rp-lilac { color: #72366C; }
 
-@keyframes pmRainFall {
-  0%   { transform: translateY(0); }
-  100% { transform: translateY(368px); }
+@keyframes pmDriftA {
+  0%   { transform: translate3d(0, 0, 0) rotate(-3deg) scale(0.96); }
+  25%  { transform: translate3d(var(--sway), 92px, 0) rotate(2.6deg) scale(1.02); }
+  50%  { transform: translate3d(calc(var(--sway) * -0.75), 184px, 0) rotate(-2.2deg) scale(0.98); }
+  75%  { transform: translate3d(calc(var(--sway) * 0.85), 276px, 0) rotate(2.8deg) scale(1.01); }
+  100% { transform: translate3d(0, 368px, 0) rotate(-3deg) scale(0.96); }
+}
+
+@keyframes pmDriftB {
+  0%   { transform: translate3d(0, 0, 0) rotate(3deg) scale(0.97); }
+  25%  { transform: translate3d(calc(var(--sway) * -0.9), 92px, 0) rotate(-2.8deg) scale(1.02); }
+  50%  { transform: translate3d(calc(var(--sway) * 0.8), 184px, 0) rotate(2.4deg) scale(0.97); }
+  75%  { transform: translate3d(calc(var(--sway) * -0.7), 276px, 0) rotate(-2.5deg) scale(1.01); }
+  100% { transform: translate3d(0, 368px, 0) rotate(3deg) scale(0.97); }
 }
 
 /* Click Burst Confetti Particles */
@@ -1992,9 +2007,9 @@ html[data-view-depth="brief"] .full-only { display: none !important; }
   .hero-subline { max-width: 390px; font-size: 0.92rem; }
   .hero-typewriter { min-width: 0; max-width: 100%; font-size: 0.69rem; padding: 6px 12px; }
   .pm-rain-wing { width: calc(50% - 210px); }
-  .pm-rain-left .lane-outer { left: 10px; }
-  .pm-rain-right .lane-outer { right: 10px; }
-  .rain-pill { font-size: 0.68rem; padding: 3px 6px; }
+  .pm-rain-left .lane-outer { left: calc(var(--ox, 12px) * 0.55); }
+  .pm-rain-right .lane-outer { right: calc(var(--ox, 12px) * 0.55); }
+  .rain-pill { font-size: 0.68rem; padding: 3px 6px; --sway: 10px; }
   .pm-catch-hud { font-size: 0.64rem; padding: 5px 10px; }
   .approach-grid, .lusion-grid, .origin-card, .exp-grid, .menu-grid { grid-template-columns: minmax(0, 1fr); }
   .origin-btns { flex-direction: row; flex-wrap: wrap; }
