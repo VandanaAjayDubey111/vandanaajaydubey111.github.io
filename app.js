@@ -1409,8 +1409,99 @@
       document.querySelectorAll('[data-count-to]').forEach(animateCount);
     }, 620);
 
-    // E. Tactile Cursor Spotlight + Quirky 3D Parallax on Hero Masthead & Studios
+    // E. Tactile Cursor Spotlight + Gamified Raining PM Skills Catch Game in Hero Masthead
     const heroMasthead = document.getElementById('hero-masthead');
+    const burstLayer = document.getElementById('hero-burst-layer');
+    const catchHud = document.getElementById('pm-catch-hud');
+    const catchDots = [...document.querySelectorAll('#catch-dots i')];
+    const catchStatus = document.getElementById('catch-status');
+    const catchReset = document.getElementById('catch-reset');
+    const rainPills = [...document.querySelectorAll('.rain-pill')];
+    const burstColors = ['#B8425E', '#3A6D67', '#D99B66', '#F7BFC9', '#7A3B74', '#9ED9CE'];
+    const caughtSkills = new Set();
+
+    function spawnBurst(x, y, count = 10) {
+      if (!burstLayer) return;
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'burst-dot';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 30 + Math.random() * 58;
+        dot.style.left = `${x}px`;
+        dot.style.top = `${y}px`;
+        dot.style.background = burstColors[i % burstColors.length];
+        dot.style.setProperty('--bx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+        dot.style.setProperty('--by', `${(Math.sin(angle) * dist).toFixed(1)}px`);
+        burstLayer.appendChild(dot);
+        setTimeout(() => dot.remove(), 720);
+      }
+    }
+
+    function updateCatchHud(skill, quip) {
+      const n = Math.min(5, caughtSkills.size);
+      catchDots.forEach((d, idx) => d.classList.toggle('is-lit', idx < n));
+      if (catchHud) {
+        catchHud.classList.remove('is-ping');
+        void catchHud.offsetWidth;
+        catchHud.classList.add('is-ping');
+        setTimeout(() => catchHud.classList.remove('is-ping'), 360);
+      }
+      if (n >= 5) {
+        catchHud?.classList.add('is-complete');
+        if (catchStatus) catchStatus.textContent = '✦ 5/5 · 0→1 PM SPRINT SHIPPED!';
+        if (catchReset) catchReset.hidden = false;
+        triggerMastheadWave();
+        if (heroMasthead) {
+          const r = heroMasthead.getBoundingClientRect();
+          spawnBurst(r.width * 0.25, r.height * 0.4, 14);
+          spawnBurst(r.width * 0.5, r.height * 0.3, 16);
+          spawnBurst(r.width * 0.75, r.height * 0.4, 14);
+        }
+      } else if (catchStatus) {
+        catchStatus.textContent = `${n}/5 · ${skill}: ${quip}`;
+      }
+    }
+
+    rainPills.forEach((pill) => {
+      pill.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!heroMasthead) return;
+        const hr = heroMasthead.getBoundingClientRect();
+        const pr = pill.getBoundingClientRect();
+        const cx = pr.left - hr.left + pr.width / 2;
+        const cy = pr.top - hr.top + pr.height / 2;
+        spawnBurst(cx, cy, 10);
+
+        const skill = pill.dataset.skill || pill.textContent.trim();
+        const quip = pill.dataset.quip || 'Shipped ✓';
+        const origText = pill.dataset.origLabel || pill.textContent;
+        pill.dataset.origLabel = origText;
+        pill.classList.add('is-caught');
+        pill.textContent = '✓ Caught!';
+        setTimeout(() => {
+          pill.classList.remove('is-caught');
+          pill.textContent = origText;
+        }, 720);
+
+        if (caughtSkills.size < 5) {
+          caughtSkills.add(skill);
+          updateCatchHud(skill, quip);
+        } else if (catchStatus) {
+          catchStatus.textContent = `✦ ${skill}: ${quip}`;
+        }
+      });
+    });
+
+    catchReset?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      caughtSkills.clear();
+      catchDots.forEach((d) => d.classList.remove('is-lit'));
+      catchHud?.classList.remove('is-complete');
+      if (catchReset) catchReset.hidden = true;
+      if (catchStatus) catchStatus.textContent = 'Catch 5 falling PM skills to ship a sprint';
+      triggerMastheadWave();
+    });
+
     if (heroMasthead) {
       heroMasthead.addEventListener('pointermove', (e) => {
         const rect = heroMasthead.getBoundingClientRect();
@@ -1418,14 +1509,10 @@
         const ny = (e.clientY - rect.top) / rect.height - 0.5;
         heroMasthead.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(0)}px`);
         heroMasthead.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(0)}px`);
-        heroMasthead.style.setProperty('--hx', `${(nx * 18).toFixed(1)}px`);
-        heroMasthead.style.setProperty('--hy', `${(ny * 12).toFixed(1)}px`);
-        heroMasthead.style.transform = `perspective(1100px) rotateX(${(-ny * 4.5).toFixed(2)}deg) rotateY(${(nx * 5.5).toFixed(2)}deg)`;
+        heroMasthead.style.transform = `perspective(1100px) rotateX(${(-ny * 3.5).toFixed(2)}deg) rotateY(${(nx * 4.5).toFixed(2)}deg)`;
       });
       heroMasthead.addEventListener('pointerleave', () => {
         heroMasthead.style.transform = '';
-        heroMasthead.style.setProperty('--hx', '0px');
-        heroMasthead.style.setProperty('--hy', '0px');
       });
       heroMasthead.addEventListener('click', (e) => {
         if (!e.target.closest('a, button')) triggerMastheadWave();

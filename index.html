@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=24" />
+  <link rel="stylesheet" href="styles.css?v=25" />
 </head>
 <body>
   <!-- Fast Numeric Preloader (000 -> 100) -->
@@ -149,12 +149,31 @@
         </div>
       </div>
 
-      <!-- Editorial Magazine Hero Masthead (Clean Full-Width Theobroma Masthead — Quirky Motion) -->
+      <!-- Gamified Editorial Magazine Hero Masthead (Raining Clickable PM Keywords + Catch Meter) -->
       <div class="hero-masthead" id="hero-masthead">
-        <span class="hero-float hf-1" aria-hidden="true">✦</span>
-        <span class="hero-float hf-2" aria-hidden="true">◌</span>
-        <span class="hero-float hf-3" aria-hidden="true">✦</span>
-        <span class="hero-float hf-4" aria-hidden="true">✧</span>
+        <!-- Left Wing: Raining Lending & Product Craft Pills -->
+        <div class="pm-rain-wing pm-rain-left" aria-label="Product craft signals">
+          <button type="button" class="rain-pill rp-blush" data-skill="0→1 Launch" data-quip="Inception to ~₹6 Cr/mo ✓" style="--x:6%;--dur:9.6s;--delay:-1.2s;">0→1 Launch</button>
+          <button type="button" class="rain-pill rp-cream" data-skill="Funnel Math" data-quip="Fix leaks before buying leads ✓" style="--x:46%;--dur:11.2s;--delay:-5.4s;">Funnel Math</button>
+          <button type="button" class="rain-pill rp-lilac" data-skill="Cohort Lift" data-quip="+4.6 pp on flat lead volume ✓" style="--x:12%;--dur:10.4s;--delay:-7.8s;">Cohort Lift</button>
+          <button type="button" class="rain-pill rp-pearl" data-skill="Discovery" data-quip="Listen first, ship second ✓" style="--x:50%;--dur:9.2s;--delay:-2.9s;">Discovery</button>
+          <button type="button" class="rain-pill rp-blush" data-skill="SQL" data-quip="Query first, debate second ✓" style="--x:26%;--dur:12.0s;--delay:-9.1s;">SQL</button>
+          <button type="button" class="rain-pill rp-cream" data-skill="User Flows" data-quip="Every screen earns its keep ✓" style="--x:4%;--dur:10.8s;--delay:-4.1s;">User Flows</button>
+        </div>
+
+        <!-- Right Wing: Raining Applied AI & Guardrail Pills -->
+        <div class="pm-rain-wing pm-rain-right" aria-label="Applied AI craft signals">
+          <button type="button" class="rain-pill rp-mint" data-skill="HITL AI" data-quip="Manual edits always outrank AI ✓" style="--x:10%;--dur:9.8s;--delay:-2.0s;">HITL AI</button>
+          <button type="button" class="rain-pill rp-cream" data-skill="Guardrails" data-quip="Kill-switches before code ✓" style="--x:46%;--dur:11.4s;--delay:-6.2s;">Guardrails</button>
+          <button type="button" class="rain-pill rp-pearl" data-skill="Evals" data-quip="Recall@5 over vibes ✓" style="--x:14%;--dur:10.0s;--delay:-8.4s;">Evals</button>
+          <button type="button" class="rain-pill rp-mint" data-skill="PRDs" data-quip="Sharp specs, zero fluff ✓" style="--x:52%;--dur:9.4s;--delay:-3.6s;">PRDs</button>
+          <button type="button" class="rain-pill rp-lilac" data-skill="Prototyping" data-quip="Clickable proof over slideware ✓" style="--x:6%;--dur:11.8s;--delay:-0.7s;">Prototyping</button>
+          <button type="button" class="rain-pill rp-mint" data-skill="Trust UX" data-quip="Zero logins, zero OTPs ✓" style="--x:42%;--dur:10.6s;--delay:-5.0s;">Trust UX</button>
+        </div>
+
+        <!-- Confetti / Particle Layer -->
+        <div class="hero-burst-layer" id="hero-burst-layer" aria-hidden="true"></div>
+
         <div class="hero-masthead-copy">
           <p class="hero-kicker">DIGITAL LENDING &amp; APPLIED AI &nbsp;·&nbsp; IIM BODH GAYA</p>
           <h1 class="hero-name" aria-label="Vandana Ajay Dubey">
@@ -168,6 +187,15 @@
             <span class="tw-arrow">→</span>
             <span id="typewriter-text">Product Manager · Digital Lending (~₹6 Cr/mo @ TVS Credit)</span>
             <span class="tw-caret" aria-hidden="true">▌</span>
+          </div>
+
+          <!-- Gamified PM Sprint Catch Bar -->
+          <div class="pm-catch-hud" id="pm-catch-hud" aria-live="polite">
+            <div class="catch-dots" id="catch-dots" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <span class="catch-status" id="catch-status">Catch 5 falling PM skills to ship a sprint</span>
+            <button type="button" class="catch-reset" id="catch-reset" hidden aria-label="Replay PM skill catch">↻ Replay</button>
           </div>
         </div>
       </div>
@@ -1043,6 +1071,6 @@
     </figure>
   </div>
 
-  <script src="app.js?v=24" defer></script>
+  <script src="app.js?v=25" defer></script>
 </body>
 </html>
